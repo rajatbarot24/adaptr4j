@@ -30,6 +30,7 @@ function Alert($m) { $l = "[$(Get-Date -Format 'MM-dd HH:mm:ss')] ALERT $m"; Add
 # re-alert on history from earlier runs.
 $seenQueueLines = if (Test-Path "$v2\queue.log") { @(Get-Content "$v2\queue.log").Count } else { 0 }
 $highFail = 0
+$seenRunning = $false
 $lastSnapshot = (Get-Date).AddHours(-2)
 $lastHeartbeat = Get-Date
 
@@ -44,9 +45,16 @@ while ($true) {
             if ($q[$k] -match "queue complete") { $lastDone = $k }
         }
         $complete = $lastDone -gt $lastStart
+        # Started before the queue (log still shows the previous run as complete): wait for the
+        # new run instead of exiting immediately.
+        if ($complete -and -not $seenRunning) { Start-Sleep 30; continue }
+        if (-not $complete) { $seenRunning = $true }
 
-        # 1. queue process alive
-        $alive = @(Get-WmiObject Win32_Process | ? { $_.CommandLine -like "*run_v2_queue.ps1*" -and $_.CommandLine -notlike "*-smoke*" }).Count
+        # 1. queue process alive. A queue typed into an interactive window has a bare
+        # "powershell.exe" command line, so also count the job processes it launches.
+        $alive = @(Get-WmiObject Win32_Process | ? { ($_.CommandLine -like "*run_v2_queue.ps1*" -and $_.CommandLine -notlike "*-smoke*") -or
+                    $_.CommandLine -like "*$base\main.py*" -or $_.CommandLine -like "*baseline_runner.py*" -or
+                    $_.CommandLine -like "*SNAPSHOT.jar*" }).Count
         if (-not $complete -and $alive -eq 0) { Alert "queue process is NOT running and queue is not complete (last: $($q[-1]))" }
 
         # 2. new error lines in queue.log, and short jobs
@@ -98,8 +106,11 @@ print(f'{users} {req} {fail} {err}')
                 if ($res -and $res -ne "na") {
                     $u, $req, $fail, $err = $res -split ' '
                     $fr = if ([int]$req -gt 0) { [double]$fail / [int]$req } else { 0 }
-                    if ([int]$req -lt 600) { Alert "$tag : only $req requests in last minute (load generator down?)" }
-                    if ([int]$u -ne 50) { Alert "$tag : Locust has $u users (expected 50)" }
+                    # expected Locust users by workload suffix: W1 = 10, W3 = 200, otherwise W2 = 50
+                    $expU = if ($tag -match '-W3$') { 200 } elseif ($tag -match '-W1$') { 10 } else { 50 }
+                    $minReq = if ($tag -match '-W1$') { 300 } else { 600 }   # W1 is ~600 req/min at most
+                    if ([int]$req -lt $minReq) { Alert "$tag : only $req requests in last minute (load generator down?)" }
+                    if ([int]$u -ne $expU) { Alert "$tag : Locust has $u users (expected $expU)" }
                     if ($fr -gt 0.35) { $highFail++ } else { $highFail = 0 }
                     if ($highFail -ge 2) { Alert "$tag : $([math]::Round($fr*100,1))% user-facing failures for 2 checks in a row" }
                     if ($err -ne "None" -and $err) {

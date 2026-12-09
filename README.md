@@ -21,18 +21,21 @@ and the scripts that produce every number in the accompanying paper.
    plus *safe exploration* with a bounded reward beat the default in every winnable scenario
    (p < 0.001, 3 runs each, SD ≤ 0.03) and beat the **best fixed policy** when the fault changes
    over time.
-3. **The safeguards matter more than the learner.** A context-free UCB1 bandit on the same safe menu
-   is statistically indistinguishable from AdaptR4j.
+3. **The safeguards matter more than the learner.** With the same safe menu, a context-free UCB1
+   bandit *without* safe exploration loses to AdaptR4j in every run of three scenarios, but
+   AdaptR4j *without its context features* does not lose consistently, so the gain comes from safe
+   exploration and rollback, not from contextual learning. The safe design also improves a 3-service
+   fan-out and, after a fault-regime shift, beats the policy tuned for the earlier regime.
 4. **Measurement can invert conclusions.** Our first harness reported p99 ≈ 140 ms and 0.1 % errors
    while **94.5 % of user requests failed**. See [How measurement fooled us](#how-measurement-fooled-us).
 
-| Scenario | AdaptR4j (safe), 3 runs | Default p01 | Best fixed policy | UCB1, safe menu | Naive design |
+| Scenario | AdaptR4j (safe), 3 runs | Default p01 | Best fixed policy | UCB1, safe menu, 3 runs | Naive design |
 |---|---|---|---|---|---|
-| S1 moderate (50 ms, 4 %) | **+0.257 ± 0.002** | −2.000 | +0.518 | +0.050 | +0.441 |
-| S2 severe (200 ms, 10 %) | **−1.821 ± 0.021** | −2.000 | −1.438 | −1.823 | −1.862 |
+| S1 moderate (50 ms, 4 %) | **+0.257 ± 0.002** | −2.000 | +0.518 | +0.045 | +0.441 |
+| S2 severe (200 ms, 10 %) | **−1.821 ± 0.021** | −2.000 | −1.438 | −1.833 | −1.862 |
 | S3 pure latency (500 ms) | −2.000 | −2.000 | −2.000 | – | −2.000 |
-| S4 error storm (30 %) | **−0.315 ± 0.010** | −2.000 | +0.249 | −0.526 | −0.848 |
-| S5 latency spikes (0↔500 ms) | **−0.451 ± 0.026** | −0.842 | −0.763 | −0.603 | −0.764 |
+| S4 error storm (30 %) | **−0.315 ± 0.010** | −2.000 | +0.249 | −0.531 | −0.848 |
+| S5 latency spikes (0↔500 ms) | **−0.451 ± 0.026** | −0.842 | −0.763 | −0.789 | −0.764 |
 
 Mean reward per one-minute window (higher is better; −2 = latency SLO missed in every window).
 S3 cannot be won by any policy. Full table with user-visible failure rates in the paper.
@@ -74,10 +77,10 @@ metrics against the load generator every run; read back the live configuration
 | `main.py`, `bandit.py`, `guardrails.py`, `metrics_client.py` | Policy engine (LinUCB, `--safe-explore`, guardrails, Prometheus queries) |
 | `baseline_runner.py` | Baselines: `static-p01`, `static:<id>`, `sweep`, `random`, `ucb1`, `rule` |
 | `policy-menu.yml`, `policy-menu-safe.yml` | Full 30-policy menu and the 14-policy safe menu |
-| `locust/workloads.py` | Load profiles (W2 = 50 users, 0.5–2 s think time) |
-| `scripts/run_v2_queue.ps1` | Runs every experiment (`-variant v2` naive, `-variant v3` safe design); resumable |
+| `locust/workloads.py` | Load profiles (W1 = 10 users, W2 = 50 users, W3 = 200 users) |
+| `scripts/run_v2_queue.ps1` | Runs every experiment (`-variant v2` naive, `-variant v3` safe design, `-variant v4` validation runs); resumable |
 | `scripts/watchdog_v2.ps1` | Optional health checks and backups during long runs |
-| `logs/v2/`, `logs/v3/` | **Raw data**: per-window decision logs (`decisions-*.jsonl`) and Locust results |
+| `logs/v2/`, `logs/v3/`, `logs/v4/` | **Raw data**: per-window decision logs (`decisions-*.jsonl`) and Locust results. `v4` holds the held-out scenarios S9–S11, the W1/W3 load levels, and the safe-exploration sensitivity runs |
 | `analysis/` | Scripts that produce every number and figure in the paper |
 | `paper/` | Paper sources |
 
@@ -88,6 +91,8 @@ python -m venv .venv && .venv/Scripts/pip install -r requirements.txt   # Window
 python analysis/v3_final.py      # main results table, block-bootstrap p-values
 python analysis/v3_extra.py      # convergence, latency, user-visible failure rates
 python analysis/sweep_table.py   # per-policy outcomes per scenario (safe-menu rule)
+python analysis/v3_strengthen.py # AdaptR4j vs UCB1 (3 runs each), fan-out, drift
+python analysis/v4_results.py    # held-out scenarios, load levels W1/W3, sensitivity (journal version)
 python analysis/fig_v3.py        # figure
 ```
 
@@ -101,6 +106,7 @@ services, so allow about 85 minutes per 80-window run.
 mvn -q package -DskipTests                       # builds service-a/b/c
 python -m venv .venv; .venv\Scripts\pip install -r requirements.txt
 powershell -ExecutionPolicy Bypass -File scripts\run_v2_queue.ps1 -variant v3   # safe design
+powershell -ExecutionPolicy Bypass -File scripts\run_v2_queue.ps1 -variant v4   # validation runs (~37 h)
 powershell -ExecutionPolicy Bypass -File scripts\watchdog_v2.ps1 -dir v3        # optional, 2nd window
 ```
 
@@ -109,8 +115,10 @@ close browsers (the services and Locust need about 2 GB of free memory).
 
 ## Limitations
 
-Single machine, synthetic faults, one workload; baselines run once. The safe-menu rule was derived
-from the same sweeps it is evaluated on. See the paper's "Open issues" section.
+Single machine, synthetic faults, two- or three-service topology, at most 200 simulated users;
+fixed-policy baselines run once. The safe-menu rule was derived from the S1–S5 sweeps; the v4 runs
+test it on three held-out scenarios (S9–S11). In our sweeps one fixed policy (p24) was best or
+nearly best in seven of eight scenarios. See the paper's discussion and threats to validity.
 
 ## Citation
 

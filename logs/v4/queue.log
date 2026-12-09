@@ -1,0 +1,63 @@
+[11-30 22:20:38] v2 queue starting: 22 jobs
+[11-30 22:20:44] === sweep-S9 : baseline sweep | S9 | 65 windows ===
+[11-30 23:27:19] done sweep-S9 : 65 records
+[11-30 23:27:25] === adaptr4j-S9-r1 : engine  | S9 | 80 windows ===
+[12-01 00:48:54] done adaptr4j-S9-r1 : 80 records
+[12-01 00:49:00] === b3-S9 : b3  | S9 | 80 windows ===
+[12-01 00:50:03] b3-S9 : B3 oracle for S9 = p24
+[12-01 02:10:35] done b3-S9 : 80 records
+[12-01 02:10:41] === static-p01-S9 : baseline static-p01 | S9 | 80 windows ===
+[12-01 03:32:18] done static-p01-S9 : 80 records
+[12-01 03:32:23] === sweep-S10 : baseline sweep | S10 | 65 windows ===
+[12-01 04:38:43] done sweep-S10 : 65 records
+[12-01 04:38:49] === adaptr4j-S10-r1 : engine  | S10 | 80 windows ===
+[12-01 06:00:09] done adaptr4j-S10-r1 : 80 records
+[12-01 06:00:15] === b3-S10 : b3  | S10 | 80 windows ===
+[12-01 06:01:14] b3-S10 : B3 oracle for S10 = p24
+[12-01 07:21:45] done b3-S10 : 80 records
+[12-01 07:21:51] === static-p01-S10 : baseline static-p01 | S10 | 80 windows ===
+[12-01 08:43:13] done static-p01-S10 : 80 records
+[12-01 08:43:18] === sweep-S11 : baseline sweep | S11 | 65 windows ===
+[12-01 09:49:21] done sweep-S11 : 65 records
+[12-01 09:49:26] === adaptr4j-S11-r1 : engine  | S11 | 80 windows ===
+[12-01 11:10:32] done adaptr4j-S11-r1 : 80 records
+[12-01 11:10:38] === b3-S11 : b3  | S11 | 80 windows ===
+[12-01 11:11:12] b3-S11 : B3 oracle for S11 = p20
+[12-01 12:31:43] done b3-S11 : 80 records
+[12-01 12:31:49] === static-p01-S11 : baseline static-p01 | S11 | 80 windows ===
+[12-01 13:52:51] done static-p01-S11 : 80 records
+[12-01 13:52:57] === sens-margin0.5-S4 : engine --safe-margin 0.5 | S4 | 80 windows ===
+[12-01 15:14:05] done sens-margin0.5-S4 : 80 records
+[12-01 15:14:11] === sens-margin2.0-S4 : engine --safe-margin 2.0 | S4 | 80 windows ===
+[12-01 16:36:07] done sens-margin2.0-S4 : 80 records
+[12-01 16:36:13] === sens-readmit15-S4 : engine --readmit-after 15 | S4 | 80 windows ===
+[12-01 17:58:04] done sens-readmit15-S4 : 80 records
+[12-01 17:58:09] === sens-readmit60-S4 : engine --readmit-after 60 | S4 | 80 windows ===
+[12-01 19:19:53] done sens-readmit60-S4 : 80 records
+[12-01 19:19:59] === adaptr4j-S1-W3 : engine  | S1 | 80 windows ===
+[12-01 20:41:19] done adaptr4j-S1-W3 : 80 records
+[12-01 20:41:25] === static-p01-S1-W3 : baseline static-p01 | S1 | 80 windows ===
+[12-01 22:02:47] done static-p01-S1-W3 : 80 records
+[12-01 22:02:53] === adaptr4j-S4-W3 : engine  | S4 | 80 windows ===
+[12-01 23:24:41] done adaptr4j-S4-W3 : 80 records
+[12-01 23:24:47] === static-p01-S4-W3 : baseline static-p01 | S4 | 80 windows ===
+[12-02 00:46:42] done static-p01-S4-W3 : 80 records
+[12-02 00:46:48] === adaptr4j-S1-W1 : engine  | S1 | 80 windows ===
+[12-02 02:08:10] done adaptr4j-S1-W1 : 80 records
+[12-02 02:08:16] === static-p01-S1-W1 : baseline static-p01 | S1 | 80 windows ===
+[12-02 03:29:35] done static-p01-S1-W1 : 80 records
+[12-02 03:29:41] v2 queue complete
+[12-02 10:27:37] v2 queue starting: 28 jobs
+[12-02 10:27:46] === adaptr4j-S9-r2 : engine  | S9 | 80 windows ===
+[12-02 11:49:28] done adaptr4j-S9-r2 : 80 records
+[12-02 11:49:34] === adaptr4j-S10-r2 : engine  | S10 | 80 windows ===
+[12-02 13:10:58] done adaptr4j-S10-r2 : 80 records
+[12-02 13:11:04] === adaptr4j-S11-r2 : engine  | S11 | 80 windows ===
+[12-02 14:32:10] done adaptr4j-S11-r2 : 80 records
+[12-02 14:32:16] === adaptr4j-S9-r3 : engine  | S9 | 80 windows ===
+[12-02 15:53:53] done adaptr4j-S9-r3 : 80 records
+[12-02 15:53:59] === adaptr4j-S10-r3 : engine  | S10 | 80 windows ===
+[12-02 17:15:24] done adaptr4j-S10-r3 : 80 records
+[12-02 17:15:30] === adaptr4j-S11-r3 : engine  | S11 | 80 windows ===
+[12-02 18:36:38] done adaptr4j-S11-r3 : 80 records
+[12-02 18:36:43] v2 queue complete

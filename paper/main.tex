@@ -46,8 +46,10 @@ menu} (no breaker stricter than the latency SLO) and \emph{safe exploration} wit
 reward. With them, \adaptr beats the production default in every winnable scenario
 ($p<0.001$, three runs each, run-to-run SD $\le 0.03$), beats the best fixed policy when the
 fault changes over time, and cuts user-visible failures up to 3.7$\times$ compared with the
-naive design. A context-free bandit on the same safe menu performs statistically
-indistinguishably, so the safeguards---not the learner---carry most of the benefit.
+naive design. It also beats, in every run of three of four winnable scenarios, a context-free
+bandit that has the safe menu but no safe exploration, whereas removing only the context
+features does not consistently hurt: the safeguards, not contextual learning, carry the
+benefit.
 
 We also report how an earlier version of our harness produced convincing but wrong results:
 a unit mismatch made every circuit breaker 100$\times$ too strict and rejected calls were
@@ -86,9 +88,11 @@ attempt stands, including what went wrong:
   the menu and safe exploration with a bounded reward let \adaptr beat the default everywhere
   it can be beaten and beat the best fixed policy under time-varying faults
   (\S\ref{sec:results}).
-\item \textbf{The learner matters less than the safeguards.} A context-free UCB1 bandit on the
-  same safe menu is statistically indistinguishable from \adaptr; context features help in one
-  scenario and hurt in another (\S\ref{sec:attribution}).
+\item \textbf{The safeguards matter more than the learner.} With the same safe menu, a
+  context-free UCB1 bandit without safe exploration loses to \adaptr in every run of three
+  scenarios, but \adaptr without its context features does not (\S\ref{sec:attribution}). The
+  safe design also improves a fan-out topology and, after a fault-regime shift, beats the
+  policy tuned for the earlier regime (\S\ref{sec:fanoutdrift}).
 \item \textbf{Measurement can invert conclusions.} Our first harness reported excellent latency
   and error rates while 94\,\% of user requests failed (\S\ref{sec:measurement}). We describe the
   two bugs and the checks that catch them.
@@ -164,7 +168,9 @@ full 30-item menu, no safe exploration, rewards re-scored with the bounded rewar
 
 \textbf{Statistics.} Consecutive windows of a run are autocorrelated, so we compare runs with a
 moving-block bootstrap (blocks of 10 windows, 5\,000 resamples) on the difference of mean rewards.
-\adaptr was run three times per winnable scenario; baselines once.
+\adaptr and UCB1 were run three times per winnable scenario; for them we also compare the three
+run means with Welch's $t$-test. The fixed-policy baselines and the fan-out and drift
+experiments were run once.
 
 %% ===========================================================================
 \section{How Measurement Fooled Us}
@@ -234,7 +240,9 @@ them because of strict breakers, and exploration kept returning to them.
 \small
 \caption{Mean reward (higher is better; $-2$ = SLO missed every window) and user-visible failure
   rate (Locust: HTTP~5xx or response $>1$\,s). \adaptr: three runs, mean\,$\pm$\,SD; ``late'' =
-  windows 40--80. $^\dagger$: block-bootstrap $p<0.05$ vs.\ \adaptr run~1.}
+  windows 40--80. UCB1: three runs, mean. $^\dagger$: block-bootstrap $p<0.05$ vs.\ \adaptr
+  (run~1 for fixed policies, all runs pooled for UCB1); $^\ddagger$: Welch's $t$-test on run
+  means $p<0.001$.}
 \label{tab:main}
 \begin{tabular}{l rrr rr rr rr rr}
 \toprule
@@ -244,11 +252,11 @@ them because of strict breakers, and exploration kept returning to them.
 \cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}
 Scen. & reward & late & fail\% & reward & fail\% & reward & fail\% & reward & fail\% & reward & fail\% \\
 \midrule
-S1 & $+0.257 \pm 0.002$ & $+0.518$ & 0.1 & $-2.000^\dagger$ & 0.1 & $+0.518$ & 0.0 & $+0.050$ & 0.8 & $+0.441$ & 0.3 \\
-S2 & $-1.821 \pm 0.021$ & $-1.759$ & 5.8 & $-2.000^\dagger$ & 1.0 & $-1.438^\dagger$ & 9.4 & $-1.823$ & 4.0 & $-1.862$ & 9.4 \\
+S1 & $+0.257 \pm 0.002$ & $+0.518$ & 0.1 & $-2.000^\dagger$ & 0.1 & $+0.518$ & 0.0 & $+0.045^\ddagger$ & 0.8 & $+0.441$ & 0.3 \\
+S2 & $-1.821 \pm 0.021$ & $-1.759$ & 5.8 & $-2.000^\dagger$ & 1.0 & $-1.438^\dagger$ & 9.4 & $-1.833$ & 4.0 & $-1.862$ & 9.4 \\
 S3 & $-2.000$ (1 run)   & $-2.000$ & 0.8 & $-2.000$ & 0.0 & $-2.000$ & 0.0 & -- & -- & $-2.000$ & 10.6 \\
-S4 & $-0.315 \pm 0.010$ & $-0.035$ & 9.4 & $-2.000^\dagger$ & 32.5 & $+0.249^\dagger$ & 2.6 & $-0.526$ & 14.0 & $-0.848$ & 31.4 \\
-S5 & $-0.451 \pm 0.026$ & $-0.409$ & 2.3 & $-0.842^\dagger$ & 0.0 & $-0.763^\dagger$ & 0.0 & $-0.603$ & 0.4 & $-0.764$ & 8.5 \\
+S4 & $-0.315 \pm 0.010$ & $-0.035$ & 9.4 & $-2.000^\dagger$ & 32.5 & $+0.249^\dagger$ & 2.6 & $-0.531^\ddagger$ & 11.8 & $-0.848$ & 31.4 \\
+S5 & $-0.451 \pm 0.026$ & $-0.409$ & 2.3 & $-0.842^\dagger$ & 0.0 & $-0.763^\dagger$ & 0.0 & $-0.789^\dagger$ & 0.4 & $-0.764$ & 8.5 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -292,22 +300,63 @@ vs.\ 8.5\,\% in S5, and 5.8\,\% vs.\ 9.4\,\% in S2.
 \subsection{Safeguards vs.\ learner}
 \label{sec:attribution}
 
-UCB1 on the same safe menu, without any context, scores $+0.050$, $-1.823$, $-0.526$, and
-$-0.603$ in S1, S2, S4, and S5. \adaptr's means are higher by 0.21, 0.00, 0.21, and 0.15, but none
-of these differences is significant under the block bootstrap ($p=0.34$, $0.79$, $0.47$, $0.17$):
-reward varies strongly from window to window, and each baseline was run once. The safe menu, by
-contrast, helps every learner: UCB1 improves from $-0.353$ to $+0.050$ in S1 when moving from the
-full to the safe menu. Context features are not clearly useful either: removing them lowers the
-mean in S1 ($+0.186$ vs.\ $+0.257$) but raises it in S4 ($-0.140$ vs.\ $-0.315$).
-Our evidence therefore supports the safeguards, not contextual learning, as the source of
-the improvement.
+UCB1 on the safe menu has the same policies as \adaptr but neither context, safe exploration,
+nor rollback. Over three runs each, \adaptr is better by 0.21 in S1, 0.21 in S4, and 0.34 in S5,
+and \emph{every} \adaptr run scores above every UCB1 run in these three scenarios. Welch's
+$t$-test on the run means gives $p<0.001$ in S1 and S4 ($p=0.065$ in S5); the more conservative
+pooled block bootstrap is significant only in S5 ($p<0.001$; $p=0.15$ and $0.29$ in S1 and S4).
+In S2 the two are equal ($-1.821$ vs.\ $-1.833$).
+
+Which ingredient matters? The safe menu helps every learner: UCB1 improves from $-0.353$ to
+$+0.045$ in S1 when moving from the full to the safe menu. Removing only \adaptr's context
+features, while keeping safe exploration and rollback, lowers the mean in S1 ($+0.186$ vs.\
+$+0.257$) but \emph{raises} it in S4 ($-0.140$ vs.\ $-0.315$). The consistent advantage over UCB1
+therefore comes from safe exploration and rollback rather than from contextual learning.
+
+\subsection{Fan-out and fault-regime drift}
+\label{sec:fanoutdrift}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Fan-out and drift (one run each). Fan-out: Service A calls B (S1-level fault) and C
+  (S2-level fault) concurrently. Drift: S1 for windows 1--80, S2 afterwards; the fixed policy
+  is p24, the best fixed policy for S1.}
+\label{tab:fanoutdrift}
+\begin{tabular}{l rrr}
+\toprule
+ & Safe design & Naive design & Fixed p24 \\
+\midrule
+Fan-out: reward          & $-1.293$ & $-1.637$ & -- \\
+Fan-out: users failed    & 8.5\,\%  & 13.1\,\% & -- \\
+Drift: S1 phase (6--80)  & $+0.257$ & $+0.437$ & $+0.518$ \\
+Drift: S2 phase (81--160)& $-1.856$ & $-1.923$ & $-2.000$ \\
+Drift: whole run         & $-0.635$ & $-0.551$ & $-0.782$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Fan-out.} When Service A calls two dependencies with different faults and one joint
+policy must serve both, the safe design scores $-1.293$ against $-1.637$ for the naive design
+($p=0.002$), with fewer user-visible failures (8.5\,\% vs.\ 13.1\,\%) and a median p99 of 223\,ms
+instead of 805\,ms (Table~\ref{tab:fanoutdrift}). It still misses the SLO often, because one leg
+carries the severe fault.
+
+\textbf{Drift.} An operator who tuned the best fixed policy for S1 (p24) misses the SLO in every
+window once the fault becomes S2. After the shift the safe design scores $-1.856$ against
+$-2.000$ for that fixed policy ($p<0.001$), and it is better over the whole run ($-0.635$ vs.\
+$-0.782$). The naive design, however, scores best over the whole run ($-0.551$): it settled
+quickly in the S1 phase, whereas the safe design spent that phase exploring. The exploration
+cost of trying every safe policy shows up here again (\S\ref{sec:open}).
 
 %% ===========================================================================
 \section{Related Work}
 
-Sedghpour et al.\ show that no static circuit-breaker setting dominates across
-workloads~\cite{sedghpour2022} and adapt service-mesh breakers with rules~\cite{sedghpour2023};
-Sun et al.\ use deep Q-learning in Istio~\cite{sun2024}. RetryGuard~\cite{retryguard2025}
+Sedghpour et al.\ show empirically that the effect of service-mesh circuit-breaking and retry
+policies depends strongly on their configuration~\cite{sedghpour2022} and propose self-adaptive
+circuit breaking and retry~\cite{sedghpour2023}; Sun et al.\ use deep Q-learning to select
+circuit-breaking strategies on Istio~\cite{sun2024}. RetryGuard~\cite{retryguard2025}
 prevents retry storms with an analytical model. Netflix's concurrency limits~\cite{netflixlimits},
 Envoy's adaptive concurrency filter~\cite{envoyadaptive}, client-side
 throttling~\cite{sre2016}, and admission control such as TopFull~\cite{topfull2024} and
@@ -326,7 +375,8 @@ cost more than adaptation recovers.
 sweeps we evaluate on. It uses only configuration values an operator knows in advance, but it
 must be validated on new services and fault types.
 
-\textbf{Exploration cost.} Trying every safe policy once costs 15--20 windows; S1 shows the price.
+\textbf{Exploration cost.} Trying every safe policy once costs 15--20 windows; S1 and the first
+phase of the drift run show the price.
 Seeding the bandit with the default's observed reward, or with offline sweeps, is the obvious
 next step.
 
@@ -338,8 +388,8 @@ service-level decision and should be configurable.
 only choose the least bad one; menu generation should cover such regimes.
 
 \textbf{Threats to validity.} All runs are on one laptop with synthetic faults and one workload;
-baselines were run once; the fan-out, drift, and network-latency experiments we ran with the naive
-design have not yet been repeated with the safe design.
+the fixed-policy baselines, the fan-out run, and the drift run were performed once; the
+network-latency experiment has not yet been repeated with the safe design.
 
 \textbf{Reproducibility \& availability.} Code, policy menus, all decision logs and load-generator
 outputs, and the scripts that produce every number in this paper are available at

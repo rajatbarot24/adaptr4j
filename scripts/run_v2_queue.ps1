@@ -28,13 +28,20 @@ New-Item -ItemType Directory -Force $out | Out-Null
 $qlog   = "$out\queue.log"
 
 # fault profiles: latency ms, error rate
-$F = @{ S1=@(50,0.04); S2=@(200,0.10); S3=@(500,0.0); S4=@(0,0.30); S5=@(0,0.0); S6=@(0,0.0) }
+$F = @{ S1=@(50,0.04); S2=@(200,0.10); S3=@(500,0.0); S4=@(0,0.30); S5=@(0,0.0); S6=@(0,0.0)
+        # held-out scenarios (v4) that played no part in deriving the safe-menu rule
+        S9=@(100,0.07); S10=@(0,0.15); S11=@(0,0.0) }
+# spike scenarios: Service B latency alternates 0 <-> amplitude (ms) every 5 minutes
+$SPIKE = @{ S5=500; S11=300 }
+# workloads: Locust class, users, spawn rate
+# (PowerShell variable names are case-insensitive: do not reuse this name for locals)
+$WORKLOADS = @{ W1=@("WorkloadW1",10,2); W2=@("WorkloadW2",50,5); W3=@("WorkloadW3",200,20) }
 
 # ---------------------------------------------------------------- job list
 $J = [System.Collections.ArrayList]::new()
-function Add($tag, $sc, $kind, $arg = "", $win = 80) {
+function Add($tag, $sc, $kind, $arg = "", $win = 80, $workload = "W2") {
     if ($smoke -gt 0) { $win = $smoke }
-    [void]$J.Add(@{tag=$tag; sc=$sc; kind=$kind; arg=$arg; win=$win})
+    [void]$J.Add(@{tag=$tag; sc=$sc; kind=$kind; arg=$arg; win=$win; wl=$workload})
 }
 
 # Trimmed to 39 jobs (~57 h). Dropped: Random (UCB1/Rule cover it), S3-S6 replications,
@@ -75,6 +82,42 @@ if ($variant -eq "v3") {
     foreach ($s in "S1","S2","S4","S5") { Add "ucb1-$s" $s "baseline" "ucb1" }       # safe menu, no context
     foreach ($s in "S1","S2","S4","S5") { Add "adaptr4j-$s-r3" $s "engine" }         # replication
     foreach ($s in "S1","S4") { Add "abl-nocontext-$s" $s "engine" "--no-context" }  # ablation
+    # Strengthening runs (Nov 2026): replicate the safe-menu UCB1 baseline, and repeat the
+    # fan-out and drift experiments with the safe design. Drift oracle (static p24) is
+    # unaffected by the design, so logs\v2\decisions-drift-b3.jsonl is reused.
+    foreach ($r in 2,3) { foreach ($s in "S1","S2","S4","S5") { Add "ucb1-$s-r$r" $s "baseline" "ucb1" } }
+    Add "fanout-S7" "S7" "fanout"
+    Add "drift-adaptr4j" "S1" "drift" "" 160
+}
+
+# v4 job list (JSS validation runs, Dec 2026): same safe design as v3, output logs\v4.
+#  A. held-out fault scenarios S9-S11: full-menu sweep (tests the safe-menu rule), best
+#     fixed policy, AdaptR4j, default p01
+#  B. sensitivity of safe exploration (margin, re-admission period) in S4
+#  C. other workloads (W3 spike, W1 low) with the safe design vs default p01
+if ($variant -eq "v4") {
+    $J.Clear()
+    foreach ($s in "S9","S10","S11") {
+        Add "sweep-$s" $s "baseline" "sweep" 65
+        Add "adaptr4j-$s-r1" $s "engine"
+        Add "b3-$s" $s "b3"
+        Add "static-p01-$s" $s "baseline" "static-p01"
+    }
+    Add "sens-margin0.5-S4" "S4" "engine" "--safe-margin 0.5"
+    Add "sens-margin2.0-S4" "S4" "engine" "--safe-margin 2.0"
+    Add "sens-readmit15-S4" "S4" "engine" "--readmit-after 15"
+    Add "sens-readmit60-S4" "S4" "engine" "--readmit-after 60"
+    foreach ($s in "S1","S4") {
+        Add "adaptr4j-$s-W3"   $s "engine"   ""           80 "W3"
+        Add "static-p01-$s-W3" $s "baseline" "static-p01" 80 "W3"
+    }
+    Add "adaptr4j-S1-W1"   "S1" "engine"   ""           80 "W1"
+    Add "static-p01-S1-W1" "S1" "baseline" "static-p01" 80 "W1"
+    #  D. replications (added 12-01): AdaptR4j runs 2 and 3 on the held-out scenarios, so
+    #     S9-S11 get the same 3-run comparison as S1-S5. Default p01 and the oracle are
+    #     static policies and are not replicated. Run with:
+    #       -variant v4 -only "^adaptr4j-S(9|10|11)-r[23]$"
+    foreach ($r in 2,3) { foreach ($s in "S9","S10","S11") { Add "adaptr4j-$s-r$r" $s "engine" } }
 }
 
 # ---------------------------------------------------------------- helpers
@@ -135,18 +178,20 @@ function RunJob($j) {
     $uri = if ($fanout) { "/api/checkout-fanout" } else { "/api/checkout" }
     1..200 | % { try { Invoke-WebRequest "http://localhost:8080$uri" -UseBasicParsing -TimeoutSec 5 | Out-Null } catch {} }
 
-    # Locust: 50 users, W2 (or fan-out W2)
-    $cls = if ($fanout) { "WorkloadFanoutW2" } else { "WorkloadW2" }
+    # Locust: W2 = 50 users by default (fan-out uses its own W2 class)
+    $wlName = if ($j.wl) { $j.wl } else { "W2" }
+    $cls, $users, $spawn = $WORKLOADS[$wlName]
+    if ($fanout) { $cls = "WorkloadFanoutW2" }
     $loc = Start-Process $locust -NoNewWindow -PassThru -WorkingDirectory $base `
-      -ArgumentList "-f","$base\locust\workloads.py",$cls,"--host","http://localhost:8080","--users","50","--spawn-rate","5",
+      -ArgumentList "-f","$base\locust\workloads.py",$cls,"--host","http://localhost:8080","--users","$users","--spawn-rate","$spawn",
                     "--run-time","$($j.win + 15)m","--headless","--csv","$out\locust-$tag","--logfile","$out\locust-$tag.log" `
       -RedirectStandardOutput "$out\locust-$tag.out" -RedirectStandardError "$out\locust-$tag.err"
     Start-Sleep 15
 
-    # S5: alternate Service B latency 0 <-> 500 ms every 5 minutes (no restart)
-    if ($j.sc -eq "S5") {
-        Start-Job -ScriptBlock { $on = $false; while ($true) { Start-Sleep 300; $on = -not $on
-            $l = if ($on) { 500 } else { 0 }
+    # S5 / S11: alternate Service B latency 0 <-> amplitude every 5 minutes (no restart)
+    if ($SPIKE.ContainsKey($j.sc)) {
+        Start-Job -ArgumentList $SPIKE[$j.sc] -ScriptBlock { param($amp) $on = $false; while ($true) { Start-Sleep 300; $on = -not $on
+            $l = if ($on) { $amp } else { 0 }
             try { Invoke-RestMethod -Method Post "http://localhost:8081/api/fault?latencyMs=$l&errorRate=0" -TimeoutSec 5 | Out-Null } catch {} } } | Out-Null
     }
     # drift: S1 -> S2 after window 80
@@ -155,7 +200,11 @@ function RunJob($j) {
             Invoke-RestMethod -Method Post "http://localhost:8081/api/fault?latencyMs=200&errorRate=0.10" -TimeoutSec 5 | Out-Null } | Out-Null
     }
 
-    $menu = if ($variant -eq "v3") { "$base\policy-menu-safe.yml" } else { "$base\policy-menu.yml" }
+    $safe = $variant -in @("v3","v4")
+    $menu = if ($safe) { "$base\policy-menu-safe.yml" } else { "$base\policy-menu.yml" }
+    # The sweep (and the best-fixed-policy oracle picked from it) always covers the FULL menu:
+    # in v4 it is how we test whether the safe-menu rule still holds on unseen scenarios.
+    if ($j.kind -eq "b3" -or ($j.kind -eq "baseline" -and $j.arg -eq "sweep")) { $menu = "$base\policy-menu.yml" }
     $common = @("--prometheus","http://localhost:9090","--service-a","http://localhost:8080","--shadow","5","--window","60","--max-windows","$($j.win)","--log-file",$dec)
     $kind = $j.kind; $arg = $j.arg
     if ($kind -eq "b3" -or ($kind -eq "drift" -and $arg -eq "b3")) {
@@ -173,8 +222,8 @@ function RunJob($j) {
     } else {
         $a = @("$base\main.py","--menu",$menu) + $common
         if ($fanout) { $a += @("--target-uri","/api/checkout-fanout") }
-        if ($arg) { $a += $arg }
-        if ($variant -eq "v3") { $a += "--safe-explore" }
+        if ($arg) { $a += ($arg -split '\s+') }
+        if ($safe) { $a += "--safe-explore" }
     }
     $pe = Start-Process $python -ArgumentList $a -WorkingDirectory $base -NoNewWindow -PassThru `
       -RedirectStandardOutput "$out\run-$tag.out" -RedirectStandardError "$out\run-$tag.err"

@@ -269,6 +269,10 @@ def _build_args() -> argparse.Namespace:
                    help="Ablation: disable RAF hard stop and rollback")
     p.add_argument("--safe-explore",  action="store_true",
                    help="v3: stop selecting arms whose recent reward is far below the best arm's")
+    p.add_argument("--safe-margin",   type=float, default=1.0,
+                   help="safe exploration: exclude arms more than this below the best arm's recent mean")
+    p.add_argument("--readmit-after", type=int,   default=30,
+                   help="safe exploration: windows an excluded arm rests before it may be re-tested")
     p.add_argument("--no-context",    action="store_true",
                    help="Ablation: replace live context with constant ones vector")
     p.add_argument("--fixed-policy",  default=None, metavar="POLICY_ID",
@@ -286,7 +290,8 @@ def main():
     n_features = 6
 
     bandit = LinUCBBandit(n_actions=n_actions, n_features=n_features, alpha=args.alpha,
-                          safe_explore=args.safe_explore)
+                          safe_explore=args.safe_explore, safe_margin=args.safe_margin,
+                          readmit_after=args.readmit_after)
     guardrails = Guardrails(slo_p99_ms=_SLO_P99_MS, shadow_mode_windows=args.shadow,
                             no_guardrails=args.no_guardrails)
     metrics_client   = MetricsClient(prometheus_url=args.prometheus, target_uri=args.target_uri)

@@ -6,3 +6,4 @@ requests>=2.31
 pyyaml>=6.0
 locust>=2.24                # load generator (tested with 2.43.4)
 matplotlib>=3.8             # analysis/fig_v3.py
+scipy>=1.11                 # analysis/v3_strengthen.py (Welch t-test)

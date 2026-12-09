@@ -66,3 +66,44 @@
 [11-23 00:35:17] === abl-nocontext-S4 : engine --no-context | S4 | 80 windows ===
 [11-23 01:56:40] done abl-nocontext-S4 : 80 records
 [11-23 01:56:46] v2 queue complete
+[11-24 21:56:03] v2 queue starting: 29 jobs
+[11-24 21:56:03] skip adaptr4j-S1-r1 (80 records)
+[11-24 21:56:03] skip adaptr4j-S2-r1 (80 records)
+[11-24 21:56:03] skip adaptr4j-S3-r1 (80 records)
+[11-24 21:56:03] skip adaptr4j-S4-r1 (80 records)
+[11-24 21:56:03] skip adaptr4j-S5-r1 (80 records)
+[11-24 21:56:03] skip adaptr4j-S1-r2 (80 records)
+[11-24 21:56:03] skip adaptr4j-S2-r2 (80 records)
+[11-24 21:56:03] skip adaptr4j-S4-r2 (80 records)
+[11-24 21:56:03] skip adaptr4j-S5-r2 (80 records)
+[11-24 21:56:03] skip ucb1-S1 (80 records)
+[11-24 21:56:03] skip ucb1-S2 (80 records)
+[11-24 21:56:03] skip ucb1-S4 (80 records)
+[11-24 21:56:03] skip ucb1-S5 (80 records)
+[11-24 21:56:03] skip adaptr4j-S1-r3 (80 records)
+[11-24 21:56:03] skip adaptr4j-S2-r3 (80 records)
+[11-24 21:56:03] skip adaptr4j-S4-r3 (80 records)
+[11-24 21:56:03] skip adaptr4j-S5-r3 (80 records)
+[11-24 21:56:03] skip abl-nocontext-S1 (80 records)
+[11-24 21:56:03] skip abl-nocontext-S4 (80 records)
+[11-24 21:56:10] === ucb1-S1-r2 : baseline ucb1 | S1 | 80 windows ===
+[11-24 23:17:33] done ucb1-S1-r2 : 80 records
+[11-24 23:17:39] === ucb1-S2-r2 : baseline ucb1 | S2 | 80 windows ===
+[11-25 00:39:42] done ucb1-S2-r2 : 80 records
+[11-25 00:39:48] === ucb1-S4-r2 : baseline ucb1 | S4 | 80 windows ===
+[11-25 02:01:36] done ucb1-S4-r2 : 80 records
+[11-25 02:01:42] === ucb1-S5-r2 : baseline ucb1 | S5 | 80 windows ===
+[11-25 03:22:43] done ucb1-S5-r2 : 80 records
+[11-25 03:22:49] === ucb1-S1-r3 : baseline ucb1 | S1 | 80 windows ===
+[11-25 04:44:07] done ucb1-S1-r3 : 80 records
+[11-25 04:44:13] === ucb1-S2-r3 : baseline ucb1 | S2 | 80 windows ===
+[11-25 06:06:13] done ucb1-S2-r3 : 80 records
+[11-25 06:06:19] === ucb1-S4-r3 : baseline ucb1 | S4 | 80 windows ===
+[11-25 07:28:17] done ucb1-S4-r3 : 80 records
+[11-25 07:28:23] === ucb1-S5-r3 : baseline ucb1 | S5 | 80 windows ===
+[11-25 08:49:25] done ucb1-S5-r3 : 80 records
+[11-25 08:49:31] === fanout-S7 : fanout  | S7 | 80 windows ===
+[11-25 10:11:37] done fanout-S7 : 80 records
+[11-25 10:11:43] === drift-adaptr4j : drift  | S1 | 160 windows ===
+[11-25 12:53:33] done drift-adaptr4j : 160 records
+[11-25 12:53:39] v2 queue complete
