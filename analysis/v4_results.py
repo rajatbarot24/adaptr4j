@@ -10,6 +10,7 @@ Replications r2/r3 of the held-out runs are used automatically when present.
 
 python analysis/v4_results.py      -> prints tables, writes analysis/v4_results.json
 """
+# shadow windows only (rollback windows are real service time and count)
 import csv
 import json
 import sys
@@ -42,7 +43,7 @@ def run(tag):
     p = V4 / f"decisions-{tag}.jsonl"
     if not p.exists():
         return None
-    R = [r for r in load_decisions(str(p)) if not r.get("blocked")]
+    R = [r for r in load_decisions(str(p)) if r.get("block_reason") != "SHADOW_MODE"]
     rew = np.array([compute_reward(r["metrics_after"]) for r in R])
     late = rew[[r["window"] >= 40 for r in R]]
     return {"rew": rew, "mean": float(rew.mean()), "late": float(late.mean()), "fail": locust_fail(tag)}
@@ -63,7 +64,7 @@ def block_diff_p(a, b):
 def sweep(sc):
     by_err, by_rew = defaultdict(list), defaultdict(list)
     for r in load_decisions(str(V4 / f"decisions-sweep-{sc}.jsonl")):
-        if r.get("blocked"):
+        if r.get("block_reason") == "SHADOW_MODE":
             continue
         by_err[r["policy_id"]].append(r["metrics_after"]["error_rate"])
         by_rew[r["policy_id"]].append(compute_reward(r["metrics_after"]))

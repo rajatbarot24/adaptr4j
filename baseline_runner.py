@@ -169,8 +169,32 @@ class SweepStrategy:
         pass
 
 
+class ExploreThenCommitStrategy:
+    """Simplest learner: apply every menu policy once, in menu order, then keep the one with the
+    best observed reward for the rest of the run (no context, no re-testing, no rollback).
+    Answers whether AdaptR4j's bandit beats 'try everything once, keep the best'."""
+    def __init__(self, n_actions: int):
+        self._n = n_actions
+        self._reward = {}
+        self._next = 0
+
+    def select(self, context, n_actions):
+        if self._next < self._n:
+            a = self._next
+            self._next += 1
+            return a, None
+        best = max(self._reward, key=self._reward.get)
+        return best, None
+
+    def update(self, action, reward):
+        if action not in self._reward:          # exploration phase: one window per policy
+            self._reward[action] = reward
+
+
 def _build_strategy(name: str, policies, sweep_per_policy: int = 2):
     n = len(policies)
+    if name == "etc":
+        return ExploreThenCommitStrategy(n)
     if name.startswith("static:"):
         pid = name.split(":", 1)[1]
         return StaticStrategy(next(i for i, p in enumerate(policies) if p.id == pid))
@@ -267,7 +291,7 @@ def main():
     p = argparse.ArgumentParser(description="AdaptR4j baseline runner")
     p.add_argument("--strategy", required=True,
                    help="static-p01 | static:<policy-id> | sweep | random | ucb1 | "
-                        "epsilon-greedy | rule")
+                        "epsilon-greedy | rule | etc (explore-then-commit)")
     p.add_argument("--sweep-per-policy", type=int, default=2)
     p.add_argument("--menu",        default="policy-menu.yml")
     p.add_argument("--prometheus",  default="http://localhost:9090")

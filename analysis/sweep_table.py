@@ -2,6 +2,7 @@
 
 python analysis/sweep_table.py            -> p99 / error table + catastrophic policies
 """
+# shadow windows only (rollback windows are real service time and count)
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -19,7 +20,7 @@ SC = ["S1", "S2", "S3", "S4", "S5"]
 def sweep(sc):
     d = defaultdict(list)
     for r in load_decisions(str(V2 / f"decisions-sweep-{sc}.jsonl")):
-        if not r.get("blocked"):
+        if r.get("block_reason") != "SHADOW_MODE":
             d[r["policy_id"]].append((r["metrics_after"]["p99_ms"], r["metrics_after"]["error_rate"]))
     return {k: (np.mean([x[0] for x in v]), np.mean([x[1] for x in v])) for k, v in d.items()}
 

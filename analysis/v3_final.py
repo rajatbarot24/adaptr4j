@@ -4,6 +4,7 @@ no-context ablation, and v2 AdaptR4j. All rewards recomputed with main.compute_r
 
 python analysis/v3_final.py
 """
+# shadow windows only (rollback windows are real service time and count)
 import json
 import sys
 from pathlib import Path
@@ -22,7 +23,7 @@ BLOCK, NB, SEED = 10, 5000, 42
 def load(p):
     if not p.exists():
         return None
-    R = [r for r in load_decisions(str(p)) if not r.get("blocked")]
+    R = [r for r in load_decisions(str(p)) if r.get("block_reason") != "SHADOW_MODE"]
     rew = np.array([compute_reward(r["metrics_after"]) for r in R])
     err = np.array([r["metrics_after"]["error_rate"] for r in R])
     late = rew[[r["window"] >= 40 for r in R]]

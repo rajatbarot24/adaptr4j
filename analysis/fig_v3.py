@@ -1,4 +1,5 @@
 ﻿"""Figures for the WIP paper.  python analysis/fig_v3.py -> paper/figures/fig_s5_timeline.pdf"""
+# shadow windows only (rollback windows are real service time and count)
 import sys
 from pathlib import Path
 
@@ -17,7 +18,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 
 def series(p):
-    R = [r for r in load_decisions(str(p)) if not r.get("blocked")]
+    R = [r for r in load_decisions(str(p)) if r.get("block_reason") != "SHADOW_MODE"]
     return np.array([r["window"] for r in R]), np.array([compute_reward(r["metrics_after"]) for r in R])
 
 

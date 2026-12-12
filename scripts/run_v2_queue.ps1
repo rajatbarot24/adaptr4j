@@ -120,6 +120,27 @@ if ($variant -eq "v4") {
     foreach ($r in 2,3) { foreach ($s in "S9","S10","S11") { Add "adaptr4j-$s-r$r" $s "engine" } }
 }
 
+# v5 job list (journal version): safe design, output logs\v5. Ordered so that an interrupted
+# queue still leaves balanced results; host CPU/memory is logged throughout (logs\v5\host.csv).
+#  A. replications of the fan-out and drift experiments (safe design; runs 2 and 3)
+#  B. explore-then-commit baseline on the safe menu (try each policy once, keep the best), 3 runs
+#  C. replications of AdaptR4j at W3 (200 users), runs 2 and 3
+if ($variant -eq "v5") {
+    $J.Clear()
+    foreach ($r in 2,3) { Add "fanout-S7-r$r" "S7" "fanout" }
+    foreach ($r in 2,3) { Add "drift-adaptr4j-r$r" "S1" "drift" "" 160 }
+    foreach ($s in "S1","S2","S4","S5") { Add "etc-$s-r1" $s "baseline" "etc" }
+    foreach ($r in 2,3) { foreach ($s in "S1","S4") { Add "adaptr4j-$s-r$r-W3" $s "engine" "" 80 "W3" } }
+    foreach ($r in 2,3) { foreach ($s in "S1","S2","S4","S5") { Add "etc-$s-r$r" $s "baseline" "etc" } }
+}
+
+# v6 job list (journal version): explore-then-commit under the S1 -> S2 drift, 3 runs, output
+# logs\v6. ETC commits once, so this measures what a learner that never re-tests loses after the shift.
+if ($variant -eq "v6") {
+    $J.Clear()
+    foreach ($r in 1,2,3) { Add "drift-etc-r$r" "S1" "drift" "etc" 160 }
+}
+
 # ---------------------------------------------------------------- helpers
 function Q($m) { $l = "[$(Get-Date -Format 'MM-dd HH:mm:ss')] $m"; Write-Host $l; Add-Content $qlog $l }
 function Listening($p) { [bool](netstat -ano 2>$null | Select-String ":${p}\s.*LISTEN") }
@@ -200,7 +221,7 @@ function RunJob($j) {
             Invoke-RestMethod -Method Post "http://localhost:8081/api/fault?latencyMs=200&errorRate=0.10" -TimeoutSec 5 | Out-Null } | Out-Null
     }
 
-    $safe = $variant -in @("v3","v4")
+    $safe = $variant -in @("v3","v4","v5","v6")
     $menu = if ($safe) { "$base\policy-menu-safe.yml" } else { "$base\policy-menu.yml" }
     # The sweep (and the best-fixed-policy oracle picked from it) always covers the FULL menu:
     # in v4 it is how we test whether the safe-menu rule still holds on unseen scenarios.
@@ -213,7 +234,7 @@ function RunJob($j) {
         $best = (& $python "$base\analysis\pick_b3.py" $sw).Trim()
         Q "$tag : B3 oracle for $($j.sc) = $best"
         $a = @("$base\baseline_runner.py","--strategy","static:$best","--menu",$menu) + $common
-    } elseif ($kind -eq "baseline") {
+    } elseif ($kind -eq "baseline" -or ($kind -eq "drift" -and $arg -eq "etc")) {
         $a = @("$base\baseline_runner.py","--strategy",$arg,"--menu",$menu) + $common
     } elseif ($kind -eq "nocoord") {
         $a = @("$base\no_coord_main.py","--menu",$menu) + $common
@@ -244,6 +265,11 @@ if (-not (Listening 9090)) {
       -ArgumentList "--config.file=$base\prometheus.yml","--storage.tsdb.path=$base\logs\prometheus-data","--storage.tsdb.retention.time=3d" `
       -RedirectStandardOutput "$out\prom.out" -RedirectStandardError "$out\prom.err"
     WaitPort 9090 | Out-Null
+}
+# host CPU / memory log for the whole queue (separate process: StopAll removes PowerShell jobs)
+if ($variant -eq "v5" -and $smoke -eq 0) {
+    Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile","-ExecutionPolicy","Bypass","-File",
+        "$base\scripts\host_monitor.ps1","-dir",$out | Out-Null
 }
 foreach ($j in $J) { try { RunJob $j } catch { Q "ERROR $($j.tag): $_" } }
 StopAll

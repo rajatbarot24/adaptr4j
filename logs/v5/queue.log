@@ -1,0 +1,42 @@
+[12-08 20:39:57] v2 queue starting: 20 jobs
+[12-08 20:40:04] === fanout-S7-r2 : fanout  | S7 | 80 windows ===
+[12-08 22:02:16] done fanout-S7-r2 : 80 records
+[12-08 22:02:22] === fanout-S7-r3 : fanout  | S7 | 80 windows ===
+[12-08 23:24:39] done fanout-S7-r3 : 80 records
+[12-08 23:24:45] === drift-adaptr4j-r2 : drift  | S1 | 160 windows ===
+[12-09 02:06:40] done drift-adaptr4j-r2 : 160 records
+[12-09 02:06:46] === drift-adaptr4j-r3 : drift  | S1 | 160 windows ===
+[12-09 04:48:41] done drift-adaptr4j-r3 : 160 records
+[12-09 04:48:47] === etc-S1-r1 : baseline etc | S1 | 80 windows ===
+[12-09 06:10:08] done etc-S1-r1 : 80 records
+[12-09 06:10:14] === etc-S2-r1 : baseline etc | S2 | 80 windows ===
+[12-09 07:32:28] done etc-S2-r1 : 80 records
+[12-09 07:32:34] === etc-S4-r1 : baseline etc | S4 | 80 windows ===
+[12-09 08:54:30] done etc-S4-r1 : 80 records
+[12-09 08:54:36] === etc-S5-r1 : baseline etc | S5 | 80 windows ===
+[12-09 10:15:42] done etc-S5-r1 : 80 records
+[12-09 10:15:48] === adaptr4j-S1-r2-W3 : engine  | S1 | 80 windows ===
+[12-09 11:37:12] done adaptr4j-S1-r2-W3 : 80 records
+[12-09 11:37:18] === adaptr4j-S4-r2-W3 : engine  | S4 | 80 windows ===
+[12-09 12:59:12] done adaptr4j-S4-r2-W3 : 80 records
+[12-09 12:59:18] === adaptr4j-S1-r3-W3 : engine  | S1 | 80 windows ===
+[12-09 14:20:47] done adaptr4j-S1-r3-W3 : 80 records
+[12-09 14:20:53] === adaptr4j-S4-r3-W3 : engine  | S4 | 80 windows ===
+[12-09 15:42:48] done adaptr4j-S4-r3-W3 : 80 records
+[12-09 15:42:54] === etc-S1-r2 : baseline etc | S1 | 80 windows ===
+[12-09 17:04:20] done etc-S1-r2 : 80 records
+[12-09 17:04:26] === etc-S2-r2 : baseline etc | S2 | 80 windows ===
+[12-09 18:26:24] done etc-S2-r2 : 80 records
+[12-09 18:26:30] === etc-S4-r2 : baseline etc | S4 | 80 windows ===
+[12-09 19:48:20] done etc-S4-r2 : 80 records
+[12-09 19:48:26] === etc-S5-r2 : baseline etc | S5 | 80 windows ===
+[12-09 21:09:33] done etc-S5-r2 : 80 records
+[12-09 21:09:39] === etc-S1-r3 : baseline etc | S1 | 80 windows ===
+[12-09 22:31:00] done etc-S1-r3 : 80 records
+[12-09 22:31:06] === etc-S2-r3 : baseline etc | S2 | 80 windows ===
+[12-09 23:53:08] done etc-S2-r3 : 80 records
+[12-09 23:53:13] === etc-S4-r3 : baseline etc | S4 | 80 windows ===
+[12-10 01:14:19] done etc-S4-r3 : 80 records
+[12-10 01:14:25] === etc-S5-r3 : baseline etc | S5 | 80 windows ===
+[12-10 02:35:31] done etc-S5-r3 : 80 records
+[12-10 02:35:37] v2 queue complete

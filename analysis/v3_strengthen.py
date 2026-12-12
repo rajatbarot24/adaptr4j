@@ -5,6 +5,7 @@
 
 python analysis/v3_strengthen.py
 """
+# shadow windows only (rollback windows are real service time and count)
 import json
 import sys
 from collections import Counter
@@ -23,7 +24,7 @@ NB, BLOCK, SEED = 5000, 10, 42
 
 
 def rewards(path, lo=0, hi=10 ** 9):
-    R = [r for r in load_decisions(str(path)) if not r.get("blocked") and lo <= r["window"] <= hi]
+    R = [r for r in load_decisions(str(path)) if r.get("block_reason") != "SHADOW_MODE" and lo <= r["window"] <= hi]
     return np.array([compute_reward(r["metrics_after"]) for r in R]), R
 
 

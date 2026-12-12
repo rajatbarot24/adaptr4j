@@ -1,0 +1,8 @@
+[12-10 17:37:18] v2 queue starting: 3 jobs
+[12-10 17:37:25] === drift-etc-r1 : drift etc | S1 | 160 windows ===
+[12-10 20:18:47] done drift-etc-r1 : 160 records
+[12-10 20:18:53] === drift-etc-r2 : drift etc | S1 | 160 windows ===
+[12-10 23:00:16] done drift-etc-r2 : 160 records
+[12-10 23:00:22] === drift-etc-r3 : drift etc | S1 | 160 windows ===
+[12-11 01:41:46] done drift-etc-r3 : 160 records
+[12-11 01:41:52] v2 queue complete

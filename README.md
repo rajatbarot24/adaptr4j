@@ -2,6 +2,7 @@
 
 [![arXiv](https://img.shields.io/badge/arXiv-2611.32015-b31b1b.svg)](https://arxiv.org/abs/2611.32015)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24991196.svg)](https://doi.org/10.5281/zenodo.24991196)
 
 AdaptR4j changes **Resilience4j** CircuitBreaker / Retry / Bulkhead settings **at runtime** in a
 Spring Boot 3 service and lets a **bandit** pick among complete policies from live Prometheus
@@ -19,26 +20,33 @@ and the scripts that produce every number in the accompanying paper.
    exploration kept applying circuit breakers that rejected almost all traffic.
 2. **Two simple safeguards fix it.** A *safe policy menu* (no breaker stricter than the latency SLO)
    plus *safe exploration* with a bounded reward beat the default in every winnable scenario
-   (p < 0.001, 3 runs each, SD ≤ 0.03) and beat the **best fixed policy** when the fault changes
-   over time.
-3. **The safeguards matter more than the learner.** With the same safe menu, a context-free UCB1
+   (p < 0.05, 3 runs each, SD ≤ 0.023). The safe design also improves a 3-service fan-out and,
+   after a fault-regime shift, beats the policy tuned for the earlier regime.
+3. **The safe menu matters more than the learner.** With the same safe menu, a context-free UCB1
    bandit *without* safe exploration loses to AdaptR4j in every run of three scenarios, but
-   AdaptR4j *without its context features* does not lose consistently, so the gain comes from safe
-   exploration and rollback, not from contextual learning. The safe design also improves a 3-service
-   fan-out and, after a fault-regime shift, beats the policy tuned for the earlier regime.
+   AdaptR4j *without its context features* does not lose consistently. A plain
+   **explore-then-commit** controller (try each safe policy once, keep the best) does as well or
+   better under steady faults, but after a fault shift it keeps a policy that misses the latency
+   SLO in every window, while AdaptR4j adapts.
 4. **Measurement can invert conclusions.** Our first harness reported p99 ≈ 140 ms and 0.1 % errors
    while **94.5 % of user requests failed**. See [How measurement fooled us](#how-measurement-fooled-us).
 
-| Scenario | AdaptR4j (safe), 3 runs | Default p01 | Best fixed policy | UCB1, safe menu, 3 runs | Naive design |
-|---|---|---|---|---|---|
-| S1 moderate (50 ms, 4 %) | **+0.257 ± 0.002** | −2.000 | +0.518 | +0.045 | +0.441 |
-| S2 severe (200 ms, 10 %) | **−1.821 ± 0.021** | −2.000 | −1.438 | −1.833 | −1.862 |
-| S3 pure latency (500 ms) | −2.000 | −2.000 | −2.000 | – | −2.000 |
-| S4 error storm (30 %) | **−0.315 ± 0.010** | −2.000 | +0.249 | −0.531 | −0.848 |
-| S5 latency spikes (0↔500 ms) | **−0.451 ± 0.026** | −0.842 | −0.763 | −0.789 | −0.764 |
+| Scenario | AdaptR4j (safe), 3 runs | Default p01 | Best fixed policy | UCB1, safe menu, 3 runs | Explore-then-commit, 3 runs | Naive design |
+|---|---|---|---|---|---|---|
+| S1 moderate (50 ms, 4 %) | **+0.257 ± 0.003** | −2.000 | +0.518 | +0.045 | +0.226 | +0.441 |
+| S2 severe (200 ms, 10 %) | **−1.712 ± 0.021** | −2.000 | −1.438 | −1.833 | −1.546 | −1.906 |
+| S3 pure latency (500 ms) | −2.000 | −2.000 | −2.000 | – | – | −2.000 |
+| S4 error storm (30 %) | **−0.365 ± 0.008** | −2.000 | +0.249 | −0.531 | −0.125 | −1.048 |
+| S5 latency spikes (0↔500 ms) | **−0.616 ± 0.023** | −0.842 | −0.763 | −0.789 | −0.669 | −0.802 |
 
-Mean reward per one-minute window (higher is better; −2 = latency SLO missed in every window).
-S3 cannot be won by any policy. Full table with user-visible failure rates in the paper.
+Mean reward per one-minute window, windows 6–80 (higher is better; −2 = latency SLO missed in every
+window). S3 cannot be won by any policy. Full tables with user-visible failure rates in the paper.
+
+> **Correction (Dec 2026).** Earlier versions of the analysis scripts (v1.0.0 of this repository and
+> arXiv v1) excluded every window flagged `blocked`. That also dropped AdaptR4j's rollback windows
+> (`ROLLBACK_TRIGGERED`, e.g. 24 of 80 windows in S2), which the baselines never have, and so
+> favored AdaptR4j. The scripts now exclude only the five shadow-mode windows
+> (`block_reason == "SHADOW_MODE"`); all numbers above use the corrected rule.
 
 ![Reward over time in S4 and S5](paper/figures/fig_timeline_preview.png)
 
@@ -75,12 +83,14 @@ metrics against the load generator every run; read back the live configuration
 | `service-a/` | Edge service: `PolicyReferenceHolder` (atomic policy swap), `DownstreamClient`, `POST /policy` |
 | `service-b/`, `service-c/` | Fault-injectable downstream services (`POST /api/fault?latencyMs=&errorRate=`) |
 | `main.py`, `bandit.py`, `guardrails.py`, `metrics_client.py` | Policy engine (LinUCB, `--safe-explore`, guardrails, Prometheus queries) |
-| `baseline_runner.py` | Baselines: `static-p01`, `static:<id>`, `sweep`, `random`, `ucb1`, `rule` |
+| `baseline_runner.py` | Baselines: `static-p01`, `static:<id>`, `sweep`, `random`, `ucb1`, `rule`, `etc` (explore-then-commit) |
 | `policy-menu.yml`, `policy-menu-safe.yml` | Full 30-policy menu and the 14-policy safe menu |
 | `locust/workloads.py` | Load profiles (W1 = 10 users, W2 = 50 users, W3 = 200 users) |
-| `scripts/run_v2_queue.ps1` | Runs every experiment (`-variant v2` naive, `-variant v3` safe design, `-variant v4` validation runs); resumable |
+| `scripts/run_v2_queue.ps1` | Runs every experiment (`-variant v2` naive, `v3` safe design, `v4`–`v6` journal runs); resumable |
 | `scripts/watchdog_v2.ps1` | Optional health checks and backups during long runs |
-| `logs/v2/`, `logs/v3/`, `logs/v4/` | **Raw data**: per-window decision logs (`decisions-*.jsonl`) and Locust results. `v4` holds the held-out scenarios S9–S11, the W1/W3 load levels, and the safe-exploration sensitivity runs |
+| `scripts/host_monitor.ps1` | Logs machine CPU and memory every 10 s during a queue (started automatically by `-variant v5`) |
+| `bench/` | Micro-benchmark of the per-call and per-swap overhead of `PolicyReferenceHolder` (`run_bench.ps1`) |
+| `logs/v2/` … `logs/v6/` | **Raw data**: per-window decision logs (`decisions-*.jsonl`) and Locust results. `v4`: held-out scenarios S9–S11, W1/W3 load levels, sensitivity runs. `v5`: fan-out, drift and W3 replications, explore-then-commit in S1/S2/S4/S5, host CPU/memory (`host.csv`). `v6`: explore-then-commit under the drift |
 | `analysis/` | Scripts that produce every number and figure in the paper |
 | `paper/` | Paper sources |
 
@@ -93,8 +103,12 @@ python analysis/v3_extra.py      # convergence, latency, user-visible failure ra
 python analysis/sweep_table.py   # per-policy outcomes per scenario (safe-menu rule)
 python analysis/v3_strengthen.py # AdaptR4j vs UCB1 (3 runs each), fan-out, drift
 python analysis/v4_results.py    # held-out scenarios, load levels W1/W3, sensitivity (journal version)
+python analysis/v5_results.py    # fan-out/drift/W3 replications, explore-then-commit, host resources
 python analysis/fig_v3.py        # figure
 ```
+
+Overhead benchmark (needs JDK 21 and the Resilience4j jars, i.e. one `mvn package` first):
+`powershell -ExecutionPolicy Bypass -File bench\run_bench.ps1`.
 
 ## Re-running the experiments
 
@@ -107,6 +121,8 @@ mvn -q package -DskipTests                       # builds service-a/b/c
 python -m venv .venv; .venv\Scripts\pip install -r requirements.txt
 powershell -ExecutionPolicy Bypass -File scripts\run_v2_queue.ps1 -variant v3   # safe design
 powershell -ExecutionPolicy Bypass -File scripts\run_v2_queue.ps1 -variant v4   # validation runs (~37 h)
+powershell -ExecutionPolicy Bypass -File scripts\run_v2_queue.ps1 -variant v5   # replications, explore-then-commit (~31 h)
+powershell -ExecutionPolicy Bypass -File scripts\run_v2_queue.ps1 -variant v6   # explore-then-commit under drift (~8 h)
 powershell -ExecutionPolicy Bypass -File scripts\watchdog_v2.ps1 -dir v3        # optional, 2nd window
 ```
 
@@ -118,7 +134,9 @@ close browsers (the services and Locust need about 2 GB of free memory).
 Single machine, synthetic faults, two- or three-service topology, at most 200 simulated users;
 fixed-policy baselines run once. The safe-menu rule was derived from the S1–S5 sweeps; the v4 runs
 test it on three held-out scenarios (S9–S11). In our sweeps one fixed policy (p24) was best or
-nearly best in seven of eight scenarios. See the paper's discussion and threats to validity.
+nearly best in seven of eight scenarios, and AdaptR4j does not beat the best fixed policy chosen in
+hindsight. The host was far from saturated (mean CPU 5.7 % at 50 users, 21.9 % at 200 users;
+`logs/v5/host.csv`). See the paper's discussion and threats to validity.
 
 ## Citation
 

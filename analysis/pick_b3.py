@@ -2,6 +2,7 @@
 
 python analysis/pick_b3.py logs/decisions-sweep-S1.jsonl   -> prints e.g. "p05"
 """
+# shadow windows only (rollback windows are real service time and count)
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -12,7 +13,7 @@ from main import compute_reward           # noqa: E402
 
 scores = defaultdict(list)
 for r in load_decisions(sys.argv[1]):
-    if not r.get("blocked"):
+    if r.get("block_reason") != "SHADOW_MODE":
         scores[r["policy_id"]].append(compute_reward(r["metrics_after"]))
 ranked = sorted(scores.items(), key=lambda kv: -sum(kv[1]) / len(kv[1]))
 if "-v" in sys.argv:

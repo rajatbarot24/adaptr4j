@@ -1,5 +1,6 @@
 """Extra per-configuration numbers for the paper: convergence window, edge p99 median,
 user-facing failure % (Locust), exploration windows.  Prints a table; writes v3_extra.json."""
+# shadow windows only (rollback windows are real service time and count)
 import csv
 import json
 import sys
@@ -29,7 +30,7 @@ def one(d, tag):
     p = d / f"decisions-{tag}.jsonl"
     if not p.exists():
         return None
-    R = [r for r in load_decisions(str(p)) if not r.get("blocked")]
+    R = [r for r in load_decisions(str(p)) if r.get("block_reason") != "SHADOW_MODE"]
     rew = np.array([compute_reward(r["metrics_after"]) for r in R])
     # convergence: first window after which the same policy is chosen for 10 consecutive windows
     pols = [r["policy_id"] for r in R]
