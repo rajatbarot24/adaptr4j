@@ -1,0 +1,42 @@
+[12-28 16:02:36] v2 queue starting: 16 jobs
+[12-28 16:02:43] === static-p01-S1-r2 : baseline static-p01 | S1 | 80 windows ===
+[12-28 17:24:06] done static-p01-S1-r2 : 80 records
+[12-28 17:24:12] === b3-S1-r2 : b3  | S1 | 80 windows ===
+[12-28 17:25:06] b3-S1-r2 : B3 oracle for S1 = p24
+[12-28 18:45:37] done b3-S1-r2 : 80 records
+[12-28 18:45:43] === static-p01-S2-r2 : baseline static-p01 | S2 | 80 windows ===
+[12-28 20:07:52] done static-p01-S2-r2 : 80 records
+[12-28 20:07:58] === b3-S2-r2 : b3  | S2 | 80 windows ===
+[12-28 20:09:41] b3-S2-r2 : B3 oracle for S2 = p04
+[12-28 21:30:12] done b3-S2-r2 : 80 records
+[12-28 21:30:18] === static-p01-S4-r2 : baseline static-p01 | S4 | 80 windows ===
+[12-28 22:52:11] done static-p01-S4-r2 : 80 records
+[12-28 22:52:17] === b3-S4-r2 : b3  | S4 | 80 windows ===
+[12-28 22:53:45] b3-S4-r2 : B3 oracle for S4 = p24
+[12-29 00:14:16] done b3-S4-r2 : 80 records
+[12-29 00:14:22] === static-p01-S5-r2 : baseline static-p01 | S5 | 80 windows ===
+[12-29 01:35:28] done static-p01-S5-r2 : 80 records
+[12-29 01:35:34] === b3-S5-r2 : b3  | S5 | 80 windows ===
+[12-29 01:36:12] b3-S5-r2 : B3 oracle for S5 = p04
+[12-29 02:56:43] done b3-S5-r2 : 80 records
+[12-29 02:56:49] === static-p01-S1-r3 : baseline static-p01 | S1 | 80 windows ===
+[12-29 04:18:11] done static-p01-S1-r3 : 80 records
+[12-29 04:18:17] === b3-S1-r3 : b3  | S1 | 80 windows ===
+[12-29 04:19:09] b3-S1-r3 : B3 oracle for S1 = p24
+[12-29 05:39:40] done b3-S1-r3 : 80 records
+[12-29 05:39:46] === static-p01-S2-r3 : baseline static-p01 | S2 | 80 windows ===
+[12-29 07:01:53] done static-p01-S2-r3 : 80 records
+[12-29 07:01:59] === b3-S2-r3 : b3  | S2 | 80 windows ===
+[12-29 07:03:29] b3-S2-r3 : B3 oracle for S2 = p04
+[12-29 08:24:00] done b3-S2-r3 : 80 records
+[12-29 08:24:06] === static-p01-S4-r3 : baseline static-p01 | S4 | 80 windows ===
+[12-29 09:45:54] done static-p01-S4-r3 : 80 records
+[12-29 09:46:00] === b3-S4-r3 : b3  | S4 | 80 windows ===
+[12-29 09:47:26] b3-S4-r3 : B3 oracle for S4 = p24
+[12-29 11:07:57] done b3-S4-r3 : 80 records
+[12-29 11:08:03] === static-p01-S5-r3 : baseline static-p01 | S5 | 80 windows ===
+[12-29 12:29:10] done static-p01-S5-r3 : 80 records
+[12-29 12:29:16] === b3-S5-r3 : b3  | S5 | 80 windows ===
+[12-29 12:29:54] b3-S5-r3 : B3 oracle for S5 = p04
+[12-29 13:50:26] done b3-S5-r3 : 80 records
+[12-29 13:50:32] v2 queue complete

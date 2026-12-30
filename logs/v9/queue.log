@@ -1,0 +1,158 @@
+[12-27 20:08:35] v2 queue starting: 14 jobs
+[12-27 20:08:42] === sweep-N1 : baseline sweep | N1 | 65 windows ===
+[12-27 20:09:10]   [toxi] Toxiproxy {"version": "2.9.0"} ready at http://localhost:8474
+[12-27 20:09:10]   [toxi] Proxy 'service-b' not found - creating 127.0.0.1:8082 -> 127.0.0.1:8081
+[12-27 20:09:10]   [toxi] Created proxy: service-b
+[12-27 20:09:10]   [toxi] Added latency (downstream, toxicity 1.0): {'latency': 20, 'jitter': 10}
+[12-27 20:09:10]   [toxi] Added limit_data (downstream, toxicity 0.1): {'bytes': 150}
+[12-27 20:09:10]   [toxi] Proxy 'service-b': 127.0.0.1:8082 -> 127.0.0.1:8081  enabled=True
+[12-27 20:09:10]          toxic 'latency-downstream' (latency, stream=downstream): {'latency': 20, 'jitter': 10}
+[12-27 20:09:10]          toxic 'limit_data-downstream' (limit_data, stream=downstream): {'bytes': 150}
+[12-27 20:09:10]   Service A per-attempt timeout: 2000 ms
+[12-27 21:15:24] done sweep-N1 : 65 records
+[12-27 21:15:30] === sweep-N2 : baseline sweep | N2 | 65 windows ===
+[12-27 21:17:04]   [toxi] Toxiproxy {"version": "2.9.0"} ready at http://localhost:8474
+[12-27 21:17:04]   [toxi] Proxy 'service-b' not found - creating 127.0.0.1:8082 -> 127.0.0.1:8081
+[12-27 21:17:04]   [toxi] Created proxy: service-b
+[12-27 21:17:04]   [toxi] Added latency (downstream, toxicity 1.0): {'latency': 50, 'jitter': 25}
+[12-27 21:17:04]   [toxi] Added timeout (upstream, toxicity 0.07): {'timeout': 0}
+[12-27 21:17:04]   [toxi] Proxy 'service-b': 127.0.0.1:8082 -> 127.0.0.1:8081  enabled=True
+[12-27 21:17:04]          toxic 'timeout-upstream' (timeout, stream=upstream): {'timeout': 0}
+[12-27 21:17:04]          toxic 'latency-downstream' (latency, stream=downstream): {'latency': 50, 'jitter': 25}
+[12-27 21:17:04]   Service A per-attempt timeout: 200 ms
+[12-27 22:23:28] done sweep-N2 : 65 records
+[12-27 22:23:34] === adaptr4j-N1-r1 : engine  | N1 | 80 windows ===
+[12-27 22:25:04]   [toxi] Toxiproxy {"version": "2.9.0"} ready at http://localhost:8474
+[12-27 22:25:04]   [toxi] Proxy 'service-b' not found - creating 127.0.0.1:8082 -> 127.0.0.1:8081
+[12-27 22:25:04]   [toxi] Created proxy: service-b
+[12-27 22:25:04]   [toxi] Added latency (downstream, toxicity 1.0): {'latency': 20, 'jitter': 10}
+[12-27 22:25:04]   [toxi] Added limit_data (downstream, toxicity 0.1): {'bytes': 150}
+[12-27 22:25:04]   [toxi] Proxy 'service-b': 127.0.0.1:8082 -> 127.0.0.1:8081  enabled=True
+[12-27 22:25:04]          toxic 'latency-downstream' (latency, stream=downstream): {'latency': 20, 'jitter': 10}
+[12-27 22:25:04]          toxic 'limit_data-downstream' (limit_data, stream=downstream): {'bytes': 150}
+[12-27 22:25:04]   Service A per-attempt timeout: 2000 ms
+[12-27 23:46:22] done adaptr4j-N1-r1 : 80 records
+[12-27 23:46:28] === static-p01-N1 : baseline static-p01 | N1 | 80 windows ===
+[12-27 23:47:58]   [toxi] Toxiproxy {"version": "2.9.0"} ready at http://localhost:8474
+[12-27 23:47:58]   [toxi] Proxy 'service-b' not found - creating 127.0.0.1:8082 -> 127.0.0.1:8081
+[12-27 23:47:58]   [toxi] Created proxy: service-b
+[12-27 23:47:58]   [toxi] Added latency (downstream, toxicity 1.0): {'latency': 20, 'jitter': 10}
+[12-27 23:47:58]   [toxi] Added limit_data (downstream, toxicity 0.1): {'bytes': 150}
+[12-27 23:47:58]   [toxi] Proxy 'service-b': 127.0.0.1:8082 -> 127.0.0.1:8081  enabled=True
+[12-27 23:47:58]          toxic 'latency-downstream' (latency, stream=downstream): {'latency': 20, 'jitter': 10}
+[12-27 23:47:58]          toxic 'limit_data-downstream' (limit_data, stream=downstream): {'bytes': 150}
+[12-27 23:47:58]   Service A per-attempt timeout: 2000 ms
+[12-28 01:09:17] done static-p01-N1 : 80 records
+[12-28 01:09:23] === b3-N1 : b3  | N1 | 80 windows ===
+[12-28 01:10:52]   [toxi] Toxiproxy {"version": "2.9.0"} ready at http://localhost:8474
+[12-28 01:10:52]   [toxi] Proxy 'service-b' not found - creating 127.0.0.1:8082 -> 127.0.0.1:8081
+[12-28 01:10:52]   [toxi] Created proxy: service-b
+[12-28 01:10:52]   [toxi] Added latency (downstream, toxicity 1.0): {'latency': 20, 'jitter': 10}
+[12-28 01:10:52]   [toxi] Added limit_data (downstream, toxicity 0.1): {'bytes': 150}
+[12-28 01:10:52]   [toxi] Proxy 'service-b': 127.0.0.1:8082 -> 127.0.0.1:8081  enabled=True
+[12-28 01:10:52]          toxic 'latency-downstream' (latency, stream=downstream): {'latency': 20, 'jitter': 10}
+[12-28 01:10:52]          toxic 'limit_data-downstream' (limit_data, stream=downstream): {'bytes': 150}
+[12-28 01:10:52]   Service A per-attempt timeout: 2000 ms
+[12-28 01:11:49] b3-N1 : B3 oracle for N1 = p24
+[12-28 02:32:20] done b3-N1 : 80 records
+[12-28 02:32:27] === etc-N1-r1 : baseline etc | N1 | 80 windows ===
+[12-28 02:33:56]   [toxi] Toxiproxy {"version": "2.9.0"} ready at http://localhost:8474
+[12-28 02:33:56]   [toxi] Proxy 'service-b' not found - creating 127.0.0.1:8082 -> 127.0.0.1:8081
+[12-28 02:33:56]   [toxi] Created proxy: service-b
+[12-28 02:33:56]   [toxi] Added latency (downstream, toxicity 1.0): {'latency': 20, 'jitter': 10}
+[12-28 02:33:56]   [toxi] Added limit_data (downstream, toxicity 0.1): {'bytes': 150}
+[12-28 02:33:56]   [toxi] Proxy 'service-b': 127.0.0.1:8082 -> 127.0.0.1:8081  enabled=True
+[12-28 02:33:56]          toxic 'latency-downstream' (latency, stream=downstream): {'latency': 20, 'jitter': 10}
+[12-28 02:33:56]          toxic 'limit_data-downstream' (limit_data, stream=downstream): {'bytes': 150}
+[12-28 02:33:56]   Service A per-attempt timeout: 2000 ms
+[12-28 03:55:18] done etc-N1-r1 : 80 records
+[12-28 03:55:24] === adaptr4j-N2-r1 : engine  | N2 | 80 windows ===
+[12-28 03:57:00]   [toxi] Toxiproxy {"version": "2.9.0"} ready at http://localhost:8474
+[12-28 03:57:00]   [toxi] Proxy 'service-b' not found - creating 127.0.0.1:8082 -> 127.0.0.1:8081
+[12-28 03:57:00]   [toxi] Created proxy: service-b
+[12-28 03:57:00]   [toxi] Added latency (downstream, toxicity 1.0): {'latency': 50, 'jitter': 25}
+[12-28 03:57:00]   [toxi] Added timeout (upstream, toxicity 0.07): {'timeout': 0}
+[12-28 03:57:00]   [toxi] Proxy 'service-b': 127.0.0.1:8082 -> 127.0.0.1:8081  enabled=True
+[12-28 03:57:00]          toxic 'timeout-upstream' (timeout, stream=upstream): {'timeout': 0}
+[12-28 03:57:00]          toxic 'latency-downstream' (latency, stream=downstream): {'latency': 50, 'jitter': 25}
+[12-28 03:57:00]   Service A per-attempt timeout: 200 ms
+[12-28 05:18:23] done adaptr4j-N2-r1 : 80 records
+[12-28 05:18:29] === static-p01-N2 : baseline static-p01 | N2 | 80 windows ===
+[12-28 05:20:01]   [toxi] Toxiproxy {"version": "2.9.0"} ready at http://localhost:8474
+[12-28 05:20:01]   [toxi] Proxy 'service-b' not found - creating 127.0.0.1:8082 -> 127.0.0.1:8081
+[12-28 05:20:01]   [toxi] Created proxy: service-b
+[12-28 05:20:01]   [toxi] Added latency (downstream, toxicity 1.0): {'latency': 50, 'jitter': 25}
+[12-28 05:20:01]   [toxi] Added timeout (upstream, toxicity 0.07): {'timeout': 0}
+[12-28 05:20:01]   [toxi] Proxy 'service-b': 127.0.0.1:8082 -> 127.0.0.1:8081  enabled=True
+[12-28 05:20:01]          toxic 'timeout-upstream' (timeout, stream=upstream): {'timeout': 0}
+[12-28 05:20:01]          toxic 'latency-downstream' (latency, stream=downstream): {'latency': 50, 'jitter': 25}
+[12-28 05:20:01]   Service A per-attempt timeout: 200 ms
+[12-28 06:41:27] done static-p01-N2 : 80 records
+[12-28 06:41:33] === b3-N2 : b3  | N2 | 80 windows ===
+[12-28 06:43:02]   [toxi] Toxiproxy {"version": "2.9.0"} ready at http://localhost:8474
+[12-28 06:43:02]   [toxi] Proxy 'service-b' not found - creating 127.0.0.1:8082 -> 127.0.0.1:8081
+[12-28 06:43:02]   [toxi] Created proxy: service-b
+[12-28 06:43:02]   [toxi] Added latency (downstream, toxicity 1.0): {'latency': 50, 'jitter': 25}
+[12-28 06:43:02]   [toxi] Added timeout (upstream, toxicity 0.07): {'timeout': 0}
+[12-28 06:43:02]   [toxi] Proxy 'service-b': 127.0.0.1:8082 -> 127.0.0.1:8081  enabled=True
+[12-28 06:43:02]          toxic 'timeout-upstream' (timeout, stream=upstream): {'timeout': 0}
+[12-28 06:43:02]          toxic 'latency-downstream' (latency, stream=downstream): {'latency': 50, 'jitter': 25}
+[12-28 06:43:02]   Service A per-attempt timeout: 200 ms
+[12-28 06:44:01] b3-N2 : B3 oracle for N2 = p24
+[12-28 08:04:32] done b3-N2 : 80 records
+[12-28 08:04:38] === etc-N2-r1 : baseline etc | N2 | 80 windows ===
+[12-28 08:06:08]   [toxi] Toxiproxy {"version": "2.9.0"} ready at http://localhost:8474
+[12-28 08:06:08]   [toxi] Proxy 'service-b' not found - creating 127.0.0.1:8082 -> 127.0.0.1:8081
+[12-28 08:06:08]   [toxi] Created proxy: service-b
+[12-28 08:06:08]   [toxi] Added latency (downstream, toxicity 1.0): {'latency': 50, 'jitter': 25}
+[12-28 08:06:08]   [toxi] Added timeout (upstream, toxicity 0.07): {'timeout': 0}
+[12-28 08:06:08]   [toxi] Proxy 'service-b': 127.0.0.1:8082 -> 127.0.0.1:8081  enabled=True
+[12-28 08:06:08]          toxic 'timeout-upstream' (timeout, stream=upstream): {'timeout': 0}
+[12-28 08:06:08]          toxic 'latency-downstream' (latency, stream=downstream): {'latency': 50, 'jitter': 25}
+[12-28 08:06:08]   Service A per-attempt timeout: 200 ms
+[12-28 09:27:30] done etc-N2-r1 : 80 records
+[12-28 09:27:36] === adaptr4j-N1-r2 : engine  | N1 | 80 windows ===
+[12-28 09:29:06]   [toxi] Toxiproxy {"version": "2.9.0"} ready at http://localhost:8474
+[12-28 09:29:06]   [toxi] Proxy 'service-b' not found - creating 127.0.0.1:8082 -> 127.0.0.1:8081
+[12-28 09:29:06]   [toxi] Created proxy: service-b
+[12-28 09:29:06]   [toxi] Added latency (downstream, toxicity 1.0): {'latency': 20, 'jitter': 10}
+[12-28 09:29:06]   [toxi] Added limit_data (downstream, toxicity 0.1): {'bytes': 150}
+[12-28 09:29:06]   [toxi] Proxy 'service-b': 127.0.0.1:8082 -> 127.0.0.1:8081  enabled=True
+[12-28 09:29:06]          toxic 'latency-downstream' (latency, stream=downstream): {'latency': 20, 'jitter': 10}
+[12-28 09:29:06]          toxic 'limit_data-downstream' (limit_data, stream=downstream): {'bytes': 150}
+[12-28 09:29:06]   Service A per-attempt timeout: 2000 ms
+[12-28 10:50:25] done adaptr4j-N1-r2 : 80 records
+[12-28 10:50:31] === adaptr4j-N2-r2 : engine  | N2 | 80 windows ===
+[12-28 10:52:01]   [toxi] Toxiproxy {"version": "2.9.0"} ready at http://localhost:8474
+[12-28 10:52:01]   [toxi] Proxy 'service-b' not found - creating 127.0.0.1:8082 -> 127.0.0.1:8081
+[12-28 10:52:01]   [toxi] Created proxy: service-b
+[12-28 10:52:01]   [toxi] Added latency (downstream, toxicity 1.0): {'latency': 50, 'jitter': 25}
+[12-28 10:52:01]   [toxi] Added timeout (upstream, toxicity 0.07): {'timeout': 0}
+[12-28 10:52:01]   [toxi] Proxy 'service-b': 127.0.0.1:8082 -> 127.0.0.1:8081  enabled=True
+[12-28 10:52:01]          toxic 'timeout-upstream' (timeout, stream=upstream): {'timeout': 0}
+[12-28 10:52:01]          toxic 'latency-downstream' (latency, stream=downstream): {'latency': 50, 'jitter': 25}
+[12-28 10:52:01]   Service A per-attempt timeout: 200 ms
+[12-28 12:13:28] done adaptr4j-N2-r2 : 80 records
+[12-28 12:13:35] === adaptr4j-N1-r3 : engine  | N1 | 80 windows ===
+[12-28 12:15:07]   [toxi] Toxiproxy {"version": "2.9.0"} ready at http://localhost:8474
+[12-28 12:15:07]   [toxi] Proxy 'service-b' not found - creating 127.0.0.1:8082 -> 127.0.0.1:8081
+[12-28 12:15:07]   [toxi] Created proxy: service-b
+[12-28 12:15:07]   [toxi] Added latency (downstream, toxicity 1.0): {'latency': 20, 'jitter': 10}
+[12-28 12:15:07]   [toxi] Added limit_data (downstream, toxicity 0.1): {'bytes': 150}
+[12-28 12:15:07]   [toxi] Proxy 'service-b': 127.0.0.1:8082 -> 127.0.0.1:8081  enabled=True
+[12-28 12:15:07]          toxic 'latency-downstream' (latency, stream=downstream): {'latency': 20, 'jitter': 10}
+[12-28 12:15:07]          toxic 'limit_data-downstream' (limit_data, stream=downstream): {'bytes': 150}
+[12-28 12:15:07]   Service A per-attempt timeout: 2000 ms
+[12-28 13:36:28] done adaptr4j-N1-r3 : 80 records
+[12-28 13:36:34] === adaptr4j-N2-r3 : engine  | N2 | 80 windows ===
+[12-28 13:38:04]   [toxi] Toxiproxy {"version": "2.9.0"} ready at http://localhost:8474
+[12-28 13:38:04]   [toxi] Proxy 'service-b' not found - creating 127.0.0.1:8082 -> 127.0.0.1:8081
+[12-28 13:38:04]   [toxi] Created proxy: service-b
+[12-28 13:38:04]   [toxi] Added latency (downstream, toxicity 1.0): {'latency': 50, 'jitter': 25}
+[12-28 13:38:04]   [toxi] Added timeout (upstream, toxicity 0.07): {'timeout': 0}
+[12-28 13:38:04]   [toxi] Proxy 'service-b': 127.0.0.1:8082 -> 127.0.0.1:8081  enabled=True
+[12-28 13:38:04]          toxic 'timeout-upstream' (timeout, stream=upstream): {'timeout': 0}
+[12-28 13:38:04]          toxic 'latency-downstream' (latency, stream=downstream): {'latency': 50, 'jitter': 25}
+[12-28 13:38:04]   Service A per-attempt timeout: 200 ms
+[12-28 14:59:31] done adaptr4j-N2-r3 : 80 records
+[12-28 14:59:37] v2 queue complete

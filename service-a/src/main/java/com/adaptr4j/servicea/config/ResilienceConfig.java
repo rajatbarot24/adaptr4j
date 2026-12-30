@@ -59,15 +59,17 @@ public class ResilienceConfig {
     public DownstreamClient downstreamClientB(PolicyReferenceHolder policyHolderB,
                                               WebClient.Builder webClientBuilder,
                                               MeterRegistry meterRegistry,
-                                              @Value("${downstream.base-url:http://service-b:8081}") String baseUrl) {
-        return new DownstreamClient("b", policyHolderB, webClientBuilder, meterRegistry, baseUrl);
+                                              @Value("${downstream.base-url:http://service-b:8081}") String baseUrl,
+                                              @Value("${downstream.timeout-ms:0}") long timeoutMs) {
+        return new DownstreamClient("b", policyHolderB, webClientBuilder, meterRegistry, baseUrl, timeoutMs);
     }
 
     @Bean
     public DownstreamClient downstreamClientC(PolicyReferenceHolder policyHolderC,
                                               WebClient.Builder webClientBuilder,
                                               MeterRegistry meterRegistry,
-                                              @Value("${downstream-c.base-url:http://service-c:8083}") String baseUrlC) {
-        return new DownstreamClient("c", policyHolderC, webClientBuilder, meterRegistry, baseUrlC);
+                                              @Value("${downstream-c.base-url:http://service-c:8083}") String baseUrlC,
+                                              @Value("${downstream.timeout-ms:0}") long timeoutMs) {
+        return new DownstreamClient("c", policyHolderC, webClientBuilder, meterRegistry, baseUrlC, timeoutMs);
     }
 }

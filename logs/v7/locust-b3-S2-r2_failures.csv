@@ -1,0 +1,7 @@
+Method,Name,Error,Occurrences
+GET,/api/checkout,CatchResponseError('Slow: 2.14s'),24
+GET,/api/checkout,CatchResponseError('Slow: 2.15s'),45
+GET,/api/checkout,CatchResponseError('HTTP 500'),15488
+GET,/api/checkout,CatchResponseError('Slow: 2.16s'),25
+GET,/api/checkout,CatchResponseError('Slow: 2.17s'),4
+GET,/api/checkout,CatchResponseError('Slow: 2.13s'),3

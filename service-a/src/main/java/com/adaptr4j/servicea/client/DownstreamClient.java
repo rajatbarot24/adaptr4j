@@ -9,7 +9,9 @@ import io.micrometer.core.instrument.Timer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Mono;
 
+import java.time.Duration;
 import java.util.Map;
 
 /**
@@ -36,12 +38,30 @@ public class DownstreamClient {
     private final Counter errorCounter;
     private final String target;
     private final MeterRegistry meterRegistry;
+    /** Per-attempt response timeout; null = wait indefinitely (behaviour of all S1-S11 runs). */
+    private final Duration attemptTimeout;
 
     public DownstreamClient(String target,
                             PolicyReferenceHolder policyHolder,
                             WebClient.Builder webClientBuilder,
                             MeterRegistry meterRegistry,
                             String baseUrl) {
+        this(target, policyHolder, webClientBuilder, meterRegistry, baseUrl, 0);
+    }
+
+    /**
+     * @param timeoutMs per-attempt response timeout in ms; 0 disables it. Needed for the
+     *                  network-fault scenarios, where a stalled connection would otherwise block
+     *                  a request thread forever. A timed-out attempt fails with an exception like
+     *                  any other downstream failure, so the breaker records it and Retry retries it.
+     */
+    public DownstreamClient(String target,
+                            PolicyReferenceHolder policyHolder,
+                            WebClient.Builder webClientBuilder,
+                            MeterRegistry meterRegistry,
+                            String baseUrl,
+                            long timeoutMs) {
+        this.attemptTimeout = timeoutMs > 0 ? Duration.ofMillis(timeoutMs) : null;
         this.target = target;
         this.meterRegistry = meterRegistry;
         this.policyHolder = policyHolder;
@@ -69,11 +89,13 @@ public class DownstreamClient {
     public Map<String, Object> callDownstream() {
         return callTimer.record(() -> {
             try {
-                return policyHolder.execute(() -> webClient.get()
-                        .uri("/api/data")
-                        .retrieve()
-                        .bodyToMono(Map.class)
-                        .block());
+                return policyHolder.execute(() -> {
+                    Mono<Map> body = webClient.get()
+                            .uri("/api/data")
+                            .retrieve()
+                            .bodyToMono(Map.class);
+                    return (attemptTimeout == null ? body : body.timeout(attemptTimeout)).block();
+                });
             } catch (RuntimeException e) {
                 errorCounter.increment();
                 String reason = e instanceof CallNotPermittedException ? "cb_open"

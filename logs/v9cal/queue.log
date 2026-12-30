@@ -1,0 +1,171 @@
+[12-27 16:18:39] v2 queue starting: 4 jobs
+[12-27 16:18:45] === cal-N1-p01 : baseline static:p01 | N1 | 10 windows ===
+[12-27 16:19:12]   [toxi] Toxiproxy {"version": "2.9.0"} ready at http://localhost:8474
+[12-27 16:19:12]   [toxi] Proxy 'service-b' not found - creating 127.0.0.1:8082 -> 127.0.0.1:8081
+[12-27 16:19:12]   [toxi] Created proxy: service-b
+[12-27 16:19:12]   [toxi] Added latency (downstream, toxicity 1.0): {'latency': 20, 'jitter': 10}
+[12-27 16:19:12]   [toxi] Added limit_data (downstream, toxicity 0.1): {'bytes': 150}
+[12-27 16:19:12]   [toxi] Proxy 'service-b': 127.0.0.1:8082 -> 127.0.0.1:8081  enabled=True
+[12-27 16:19:12]          toxic 'latency-downstream' (latency, stream=downstream): {'latency': 20, 'jitter': 10}
+[12-27 16:19:12]          toxic 'limit_data-downstream' (limit_data, stream=downstream): {'bytes': 150}
+[12-27 16:30:34] done cal-N1-p01 : 10 records
+[12-27 16:30:40] === cal-N1-p24 : baseline static:p24 | N1 | 10 windows ===
+[12-27 16:31:03]   [toxi] Toxiproxy {"version": "2.9.0"} ready at http://localhost:8474
+[12-27 16:31:03]   [toxi] Proxy 'service-b' not found - creating 127.0.0.1:8082 -> 127.0.0.1:8081
+[12-27 16:31:03]   [toxi] Created proxy: service-b
+[12-27 16:31:03]   [toxi] Added latency (downstream, toxicity 1.0): {'latency': 20, 'jitter': 10}
+[12-27 16:31:03]   [toxi] Added limit_data (downstream, toxicity 0.1): {'bytes': 150}
+[12-27 16:31:03]   [toxi] Proxy 'service-b': 127.0.0.1:8082 -> 127.0.0.1:8081  enabled=True
+[12-27 16:31:03]          toxic 'latency-downstream' (latency, stream=downstream): {'latency': 20, 'jitter': 10}
+[12-27 16:31:03]          toxic 'limit_data-downstream' (limit_data, stream=downstream): {'bytes': 150}
+[12-27 16:42:18] done cal-N1-p24 : 10 records
+[12-27 16:42:24] === cal-N2-p01 : baseline static:p01 | N2 | 10 windows ===
+[12-27 16:42:49]   [toxi] Toxiproxy {"version": "2.9.0"} ready at http://localhost:8474
+[12-27 16:42:49]   [toxi] Proxy 'service-b' not found - creating 127.0.0.1:8082 -> 127.0.0.1:8081
+[12-27 16:42:49]   [toxi] Created proxy: service-b
+[12-27 16:42:49]   [toxi] Added latency (downstream, toxicity 1.0): {'latency': 100, 'jitter': 50}
+[12-27 16:42:49]   [toxi] Added timeout (upstream, toxicity 0.07): {'timeout': 0}
+[12-27 16:42:49]   [toxi] Proxy 'service-b': 127.0.0.1:8082 -> 127.0.0.1:8081  enabled=True
+[12-27 16:42:49]          toxic 'timeout-upstream' (timeout, stream=upstream): {'timeout': 0}
+[12-27 16:42:49]          toxic 'latency-downstream' (latency, stream=downstream): {'latency': 100, 'jitter': 50}
+[12-27 16:54:47] done cal-N2-p01 : 10 records
+[12-27 16:54:53] === cal-N2-p24 : baseline static:p24 | N2 | 10 windows ===
+[12-27 16:55:16]   [toxi] Toxiproxy {"version": "2.9.0"} ready at http://localhost:8474
+[12-27 16:55:16]   [toxi] Proxy 'service-b' not found - creating 127.0.0.1:8082 -> 127.0.0.1:8081
+[12-27 16:55:16]   [toxi] Created proxy: service-b
+[12-27 16:55:16]   [toxi] Added latency (downstream, toxicity 1.0): {'latency': 100, 'jitter': 50}
+[12-27 16:55:16]   [toxi] Added timeout (upstream, toxicity 0.07): {'timeout': 0}
+[12-27 16:55:16]   [toxi] Proxy 'service-b': 127.0.0.1:8082 -> 127.0.0.1:8081  enabled=True
+[12-27 16:55:16]          toxic 'timeout-upstream' (timeout, stream=upstream): {'timeout': 0}
+[12-27 16:55:16]          toxic 'latency-downstream' (latency, stream=downstream): {'latency': 100, 'jitter': 50}
+[12-27 17:07:04] done cal-N2-p24 : 10 records
+[12-27 17:07:10] v2 queue complete
+[12-27 17:18:30] v2 queue starting: 4 jobs
+[12-27 17:18:30] skip cal-N1-p01 (10 records)
+[12-27 17:18:30] skip cal-N1-p24 (10 records)
+[12-27 17:18:36] === cal-N2-p01 : baseline static:p01 | N2 | 10 windows ===
+[12-27 17:19:01]   [toxi] Toxiproxy {"version": "2.9.0"} ready at http://localhost:8474
+[12-27 17:19:01]   [toxi] Proxy 'service-b' not found - creating 127.0.0.1:8082 -> 127.0.0.1:8081
+[12-27 17:19:02]   [toxi] Created proxy: service-b
+[12-27 17:19:02]   [toxi] Added latency (downstream, toxicity 1.0): {'latency': 50, 'jitter': 25}
+[12-27 17:19:02]   [toxi] Added timeout (upstream, toxicity 0.07): {'timeout': 0}
+[12-27 17:19:02]   [toxi] Proxy 'service-b': 127.0.0.1:8082 -> 127.0.0.1:8081  enabled=True
+[12-27 17:19:02]          toxic 'timeout-upstream' (timeout, stream=upstream): {'timeout': 0}
+[12-27 17:19:02]          toxic 'latency-downstream' (latency, stream=downstream): {'latency': 50, 'jitter': 25}
+[12-27 17:19:02]   Service A per-attempt timeout: 250 ms
+[12-27 17:30:27] done cal-N2-p01 : 10 records
+[12-27 17:30:33] === cal-N2-p24 : baseline static:p24 | N2 | 10 windows ===
+[12-27 17:30:50]   [toxi] Toxiproxy {"version": "2.9.0"} ready at http://localhost:8474
+[12-27 17:30:51]   [toxi] Proxy 'service-b' not found - creating 127.0.0.1:8082 -> 127.0.0.1:8081
+[12-27 17:30:51]   Traceback (most recent call last):
+[12-27 17:30:51]     File "<repo>\.venv\Lib\site-packages\urllib3\connectionpool.py", line 534, in _make_request
+[12-27 17:30:51]       response = conn.getresponse()
+[12-27 17:30:51]                  ^^^^^^^^^^^^^^^^^^
+[12-27 17:30:51]     File "<repo>\.venv\Lib\site-packages\urllib3\connection.py", line 571, in getresponse
+[12-27 17:30:51]       httplib_response = super().getresponse()
+[12-27 17:30:51]                          ^^^^^^^^^^^^^^^^^^^^^
+[12-27 17:30:51]     File "<python>\Lib\http\client.py", line 1430, in getresponse
+[12-27 17:30:51]       response.begin()
+[12-27 17:30:51]     File "<python>\Lib\http\client.py", line 331, in begin
+[12-27 17:30:51]       version, status, reason = self._read_status()
+[12-27 17:30:51]                                 ^^^^^^^^^^^^^^^^^^^
+[12-27 17:30:51]     File "<python>\Lib\http\client.py", line 292, in _read_status
+[12-27 17:30:51]       line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+[12-27 17:30:51]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[12-27 17:30:51]     File "<python>\Lib\socket.py", line 720, in readinto
+[12-27 17:30:51]       return self._sock.recv_into(b)
+[12-27 17:30:51]              ^^^^^^^^^^^^^^^^^^^^^^^
+[12-27 17:30:51]   TimeoutError: timed out
+[12-27 17:30:51]   System.Management.Automation.RemoteException
+[12-27 17:30:51]   The above exception was the direct cause of the following exception:
+[12-27 17:30:51]   System.Management.Automation.RemoteException
+[12-27 17:30:51]   Traceback (most recent call last):
+[12-27 17:30:51]     File "<repo>\.venv\Lib\site-packages\requests\adapters.py", line 645, in send
+[12-27 17:30:51]       resp = conn.urlopen(
+[12-27 17:30:51]              ^^^^^^^^^^^^^
+[12-27 17:30:51]     File "<repo>\.venv\Lib\site-packages\urllib3\connectionpool.py", line 841, in urlopen
+[12-27 17:30:51]       retries = retries.increment(
+[12-27 17:30:51]                 ^^^^^^^^^^^^^^^^^^
+[12-27 17:30:51]     File "<repo>\.venv\Lib\site-packages\urllib3\util\retry.py", line 490, in increment
+[12-27 17:30:51]       raise reraise(type(error), error, _stacktrace)
+[12-27 17:30:51]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[12-27 17:30:51]     File "<repo>\.venv\Lib\site-packages\urllib3\util\util.py", line 39, in reraise
+[12-27 17:30:51]       raise value
+[12-27 17:30:51]     File "<repo>\.venv\Lib\site-packages\urllib3\connectionpool.py", line 787, in urlopen
+[12-27 17:30:51]       response = self._make_request(
+[12-27 17:30:51]                  ^^^^^^^^^^^^^^^^^^^
+[12-27 17:30:51]     File "<repo>\.venv\Lib\site-packages\urllib3\connectionpool.py", line 536, in _make_request
+[12-27 17:30:51]       self._raise_timeout(err=e, url=url, timeout_value=read_timeout)
+[12-27 17:30:51]     File "<repo>\.venv\Lib\site-packages\urllib3\connectionpool.py", line 367, in _raise_timeout
+[12-27 17:30:51]       raise ReadTimeoutError(
+[12-27 17:30:51]   urllib3.exceptions.ReadTimeoutError: HTTPConnectionPool(host='localhost', port=8474): Read timed out. (read timeout=5)
+[12-27 17:30:51]   System.Management.Automation.RemoteException
+[12-27 17:30:51]   During handling of the above exception, another exception occurred:
+[12-27 17:30:51]   System.Management.Automation.RemoteException
+[12-27 17:30:51]   Traceback (most recent call last):
+[12-27 17:30:51]     File "<repo>\scripts\configure-toxiproxy.py", line 207, in <module>
+[12-27 17:30:51]       main()
+[12-27 17:30:51]     File "<repo>\scripts\configure-toxiproxy.py", line 189, in main
+[12-27 17:30:51]       ensure_proxy(args.api, args.listen, args.upstream)
+[12-27 17:30:51]     File "<repo>\scripts\configure-toxiproxy.py", line 66, in ensure_proxy
+[12-27 17:30:51]       r = requests.post(f"{api}/proxies", json={
+[12-27 17:30:51]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[12-27 17:30:51]     File "<repo>\.venv\Lib\site-packages\requests\api.py", line 115, in post
+[12-27 17:30:51]       return request("post", url, data=data, json=json, **kwargs)
+[12-27 17:30:51]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[12-27 17:30:51]     File "<repo>\.venv\Lib\site-packages\requests\api.py", line 59, in request
+[12-27 17:30:51]       return session.request(method=method, url=url, **kwargs)
+[12-27 17:30:51]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[12-27 17:30:51]     File "<repo>\.venv\Lib\site-packages\requests\sessions.py", line 592, in request
+[12-27 17:30:51]       resp = self.send(prep, **send_kwargs)
+[12-27 17:30:51]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[12-27 17:30:51]     File "<repo>\.venv\Lib\site-packages\requests\sessions.py", line 706, in send
+[12-27 17:30:51]       r = adapter.send(request, **kwargs)
+[12-27 17:30:51]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[12-27 17:30:51]     File "<repo>\.venv\Lib\site-packages\requests\adapters.py", line 691, in send
+[12-27 17:30:51]       raise ReadTimeout(e, request=request)
+[12-27 17:30:51]   requests.exceptions.ReadTimeout: HTTPConnectionPool(host='localhost', port=8474): Read timed out. (read timeout=5)
+[12-27 17:30:51] FAILED cal-N2-p24 (toxiproxy configuration)
+[12-27 17:30:57] v2 queue complete
+[12-27 17:53:48] v2 queue starting: 4 jobs
+[12-27 17:53:51] skip cal-N1-p01 (10 records)
+[12-27 17:53:51] skip cal-N1-p24 (10 records)
+[12-27 17:53:51] skip cal-N2-p01 (10 records)
+[12-27 17:53:57] === cal-N2-p24 : baseline static:p24 | N2 | 10 windows ===
+[12-27 17:54:22]   [toxi] Toxiproxy {"version": "2.9.0"} ready at http://localhost:8474
+[12-27 17:54:22]   [toxi] Proxy 'service-b' not found - creating 127.0.0.1:8082 -> 127.0.0.1:8081
+[12-27 17:54:22]   [toxi] Created proxy: service-b
+[12-27 17:54:22]   [toxi] Added latency (downstream, toxicity 1.0): {'latency': 50, 'jitter': 25}
+[12-27 17:54:22]   [toxi] Added timeout (upstream, toxicity 0.07): {'timeout': 0}
+[12-27 17:54:22]   [toxi] Proxy 'service-b': 127.0.0.1:8082 -> 127.0.0.1:8081  enabled=True
+[12-27 17:54:22]          toxic 'timeout-upstream' (timeout, stream=upstream): {'timeout': 0}
+[12-27 17:54:22]          toxic 'latency-downstream' (latency, stream=downstream): {'latency': 50, 'jitter': 25}
+[12-27 17:54:22]   Service A per-attempt timeout: 250 ms
+[12-27 18:05:53] done cal-N2-p24 : 10 records
+[12-27 18:06:00] v2 queue complete
+[12-27 19:10:05] v2 queue starting: 4 jobs
+[12-27 19:10:05] skip cal-N1-p01 (10 records)
+[12-27 19:10:05] skip cal-N1-p24 (10 records)
+[12-27 19:10:12] === cal-N2-p01 : baseline static:p01 | N2 | 10 windows ===
+[12-27 19:10:40]   [toxi] Toxiproxy {"version": "2.9.0"} ready at http://localhost:8474
+[12-27 19:10:40]   [toxi] Proxy 'service-b' not found - creating 127.0.0.1:8082 -> 127.0.0.1:8081
+[12-27 19:10:40]   [toxi] Created proxy: service-b
+[12-27 19:10:40]   [toxi] Added latency (downstream, toxicity 1.0): {'latency': 50, 'jitter': 25}
+[12-27 19:10:40]   [toxi] Added timeout (upstream, toxicity 0.07): {'timeout': 0}
+[12-27 19:10:40]   [toxi] Proxy 'service-b': 127.0.0.1:8082 -> 127.0.0.1:8081  enabled=True
+[12-27 19:10:40]          toxic 'timeout-upstream' (timeout, stream=upstream): {'timeout': 0}
+[12-27 19:10:40]          toxic 'latency-downstream' (latency, stream=downstream): {'latency': 50, 'jitter': 25}
+[12-27 19:10:40]   Service A per-attempt timeout: 200 ms
+[12-27 19:22:11] done cal-N2-p01 : 10 records
+[12-27 19:22:18] === cal-N2-p24 : baseline static:p24 | N2 | 10 windows ===
+[12-27 19:23:49]   [toxi] Toxiproxy {"version": "2.9.0"} ready at http://localhost:8474
+[12-27 19:23:49]   [toxi] Proxy 'service-b' not found - creating 127.0.0.1:8082 -> 127.0.0.1:8081
+[12-27 19:23:49]   [toxi] Created proxy: service-b
+[12-27 19:23:49]   [toxi] Added latency (downstream, toxicity 1.0): {'latency': 50, 'jitter': 25}
+[12-27 19:23:49]   [toxi] Added timeout (upstream, toxicity 0.07): {'timeout': 0}
+[12-27 19:23:49]   [toxi] Proxy 'service-b': 127.0.0.1:8082 -> 127.0.0.1:8081  enabled=True
+[12-27 19:23:49]          toxic 'timeout-upstream' (timeout, stream=upstream): {'timeout': 0}
+[12-27 19:23:49]          toxic 'latency-downstream' (latency, stream=downstream): {'latency': 50, 'jitter': 25}
+[12-27 19:23:50]   Service A per-attempt timeout: 200 ms
+[12-27 19:35:16] done cal-N2-p24 : 10 records
+[12-27 19:35:22] v2 queue complete

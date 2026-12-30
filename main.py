@@ -255,6 +255,31 @@ def run(
 # Entry point
 # ---------------------------------------------------------------------------
 
+def warm_start(bandit: LinUCBBandit, policies, paths, no_context: bool = False) -> int:
+    """Seed the bandit from offline decision logs (context and outcome of each window).
+
+    The reward is recomputed with compute_reward, so logs written under an older reward
+    definition are scored like live windows.
+    """
+    from action_logger import load_decisions
+    index = {p.id: i for i, p in enumerate(policies)}
+    n, per_policy = 0, {}
+    for path in paths:
+        for r in load_decisions(path):
+            if r.get("block_reason") == "SHADOW_MODE" or r.get("policy_id") not in index:
+                continue
+            ctx = np.ones(bandit.n_features) if no_context else np.asarray(r["context"], dtype=float)
+            a = index[r["policy_id"]]
+            bandit.seed(a, ctx, compute_reward(r["metrics_after"]))
+            per_policy[r["policy_id"]] = per_policy.get(r["policy_id"], 0) + 1
+            n += 1
+    log.info("Warm start: %d windows from %d log(s) seeded %d of %d policies",
+             n, len(paths), len(per_policy), len(policies))
+    if not n:
+        raise SystemExit("warm start: no usable windows in " + ", ".join(paths))
+    return n
+
+
 def _build_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="AdaptR4j online policy engine")
     p.add_argument("--menu",        default="policy-menu.yml")
@@ -277,6 +302,9 @@ def _build_args() -> argparse.Namespace:
                    help="Ablation: replace live context with constant ones vector")
     p.add_argument("--fixed-policy",  default=None, metavar="POLICY_ID",
                    help="B3 baseline: always apply this policy_id, bypassing UCB selection")
+    p.add_argument("--warm-start",    nargs="+", default=None, metavar="DECISION_LOG",
+                   help="Seed the LinUCB models with the windows of offline runs (e.g. full-menu "
+                        "sweeps). Policies not in --menu are skipped; shadow windows are ignored.")
     p.add_argument("--target-uri",    default="/api/checkout",
                    help="Edge endpoint to use for RAF/throughput queries "
                         "(e.g. /api/checkout-fanout for the S7 fan-out scenario)")
@@ -292,6 +320,8 @@ def main():
     bandit = LinUCBBandit(n_actions=n_actions, n_features=n_features, alpha=args.alpha,
                           safe_explore=args.safe_explore, safe_margin=args.safe_margin,
                           readmit_after=args.readmit_after)
+    if args.warm_start:
+        warm_start(bandit, policies, args.warm_start, no_context=args.no_context)
     guardrails = Guardrails(slo_p99_ms=_SLO_P99_MS, shadow_mode_windows=args.shadow,
                             no_guardrails=args.no_guardrails)
     metrics_client   = MetricsClient(prometheus_url=args.prometheus, target_uri=args.target_uri)

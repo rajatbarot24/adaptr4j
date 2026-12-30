@@ -1,0 +1,22 @@
+Method,Name,Error,Occurrences
+GET,/api/checkout,CatchResponseError('Slow: 1.62s'),35
+GET,/api/checkout,CatchResponseError('Slow: 1.15s'),39
+GET,/api/checkout,CatchResponseError('Slow: 1.64s'),5
+GET,/api/checkout,CatchResponseError('Slow: 1.12s'),529
+GET,/api/checkout,CatchResponseError('Slow: 1.65s'),2
+GET,/api/checkout,CatchResponseError('HTTP 500'),176
+GET,/api/checkout,CatchResponseError('Slow: 1.58s'),4
+GET,/api/checkout,CatchResponseError('Slow: 1.08s'),7
+GET,/api/checkout,CatchResponseError('Slow: 1.66s'),1
+GET,/api/checkout,CatchResponseError('Slow: 1.61s'),21
+GET,/api/checkout,CatchResponseError('Slow: 1.17s'),1
+GET,/api/checkout,CatchResponseError('Slow: 1.63s'),29
+GET,/api/checkout,CatchResponseError('Slow: 1.16s'),7
+GET,/api/checkout,CatchResponseError('Slow: 1.59s'),4
+GET,/api/checkout,CatchResponseError('Slow: 1.13s'),225
+GET,/api/checkout,CatchResponseError('Slow: 1.10s'),209
+GET,/api/checkout,CatchResponseError('Slow: 1.09s'),65
+GET,/api/checkout,CatchResponseError('Slow: 1.60s'),18
+GET,/api/checkout,CatchResponseError('Slow: 1.07s'),4
+GET,/api/checkout,CatchResponseError('Slow: 1.11s'),276
+GET,/api/checkout,CatchResponseError('Slow: 1.14s'),160

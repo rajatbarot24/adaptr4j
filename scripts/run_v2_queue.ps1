@@ -30,7 +30,25 @@ $qlog   = "$out\queue.log"
 # fault profiles: latency ms, error rate
 $F = @{ S1=@(50,0.04); S2=@(200,0.10); S3=@(500,0.0); S4=@(0,0.30); S5=@(0,0.0); S6=@(0,0.0)
         # held-out scenarios (v4) that played no part in deriving the safe-menu rule
-        S9=@(100,0.07); S10=@(0,0.15); S11=@(0,0.0) }
+        S9=@(100,0.07); S10=@(0,0.15); S11=@(0,0.0)
+        # network-fault scenarios (v9): Service B itself is healthy, the faults are injected by
+        # Toxiproxy between A and B (see $NET)
+        N1=@(0,0.0); N2=@(0,0.0) }
+# Toxiproxy toxics per network scenario ("type:stream:toxicity[:k=v,...]", configure-toxiproxy.py).
+# Service B closes the connection after every response in these scenarios, so a toxic's toxicity
+# (applied per connection) is a per-attempt probability. Service A gets a 2 s per-attempt timeout.
+#   N1 dropped connections: 20+-10 ms latency; 10 % of connections cut mid-response after 150 bytes
+#      (fast I/O error; probe 12-27: 9.8 % of 800 direct requests failed)
+#   N2 stalled requests: 50+-25 ms latency; 7 % of requests never reach B (probe 12-27: 6.2 % of 500
+#      direct requests timed out). Client timeout 250 ms: with the first calibration (100+-50 ms,
+#      2 s timeout) every policy had p99 ~2.5-2.8 s, since no menu setting can shorten a stalled
+#      attempt; with 250 ms a stalled attempt plus a fast retry can still meet the 500 ms objective.
+# Probe notes: reset_peer ignores its toxicity in Toxiproxy 2.9 (~100 % of connections reset at 0.10),
+# and a timeout toxic on the downstream stream fails fast once B closes the connection, so neither is used.
+$NET = @{ N1=@("latency:downstream:1.0:latency=20,jitter=10", "limit_data:downstream:0.10:bytes=150")
+          N2=@("latency:downstream:1.0:latency=50,jitter=25", "timeout:upstream:0.07:timeout=0") }
+# per-attempt client timeout in Service A (ms), per network scenario
+$NET_TIMEOUT_MS = @{ N1=2000; N2=200 }
 # spike scenarios: Service B latency alternates 0 <-> amplitude (ms) every 5 minutes
 $SPIKE = @{ S5=500; S11=300 }
 # workloads: Locust class, users, spawn rate
@@ -120,8 +138,8 @@ if ($variant -eq "v4") {
     foreach ($r in 2,3) { foreach ($s in "S9","S10","S11") { Add "adaptr4j-$s-r$r" $s "engine" } }
 }
 
-# v5 job list (journal version): safe design, output logs\v5. Ordered so that an interrupted
-# queue still leaves balanced results; host CPU/memory is logged throughout (logs\v5\host.csv).
+# v5 job list (JSS strengthening, Dec 2026): safe design, output logs\v5. Ordered so that an
+# interrupted queue still leaves balanced results; host CPU/memory is logged throughout (D).
 #  A. replications of the fan-out and drift experiments (safe design; runs 2 and 3)
 #  B. explore-then-commit baseline on the safe menu (try each policy once, keep the best), 3 runs
 #  C. replications of AdaptR4j at W3 (200 users), runs 2 and 3
@@ -134,11 +152,59 @@ if ($variant -eq "v5") {
     foreach ($r in 2,3) { foreach ($s in "S1","S2","S4","S5") { Add "etc-$s-r$r" $s "baseline" "etc" } }
 }
 
-# v6 job list (journal version): explore-then-commit under the S1 -> S2 drift, 3 runs, output
-# logs\v6. ETC commits once, so this measures what a learner that never re-tests loses after the shift.
+# v6 job list (Dec 2026): explore-then-commit under the S1 -> S2 drift, 3 runs, output logs\v6.
+# ETC commits once, so this measures what a learner that never re-tests loses after the shift.
 if ($variant -eq "v6") {
     $J.Clear()
     foreach ($r in 1,2,3) { Add "drift-etc-r$r" "S1" "drift" "etc" 160 }
+}
+
+# v7 job list (SPE, Dec 2026): replications of the fixed-policy baselines, output logs\v7.
+# Default p01 and the best fixed policy (picked from the logs\v2 sweep, as for run 1) get runs
+# 2 and 3 in S1, S2, S4, S5. All runs 2 first, so a queue stopped after one night is balanced.
+if ($variant -eq "v7") {
+    $J.Clear()
+    foreach ($r in 2,3) { foreach ($s in "S1","S2","S4","S5") {
+        Add "static-p01-$s-r$r" $s "baseline" "static-p01"
+        Add "b3-$s-r$r" $s "b3"
+    } }
+}
+
+# v8 job list (SPE, Dec 2026): warm start, output logs\v8. Context-free safe design seeded with
+# the full-menu sweeps of OTHER scenarios only (the tested scenario's sweep is never used):
+#   S4    <- sweeps S1, S2, S3, S5      drift S1->S2 <- sweeps S3, S4, S5      S10 <- sweeps S1-S5
+if ($variant -eq "v8") {
+    $J.Clear()
+    $sw = { param($list) "--no-context --warm-start " + (($list | % { "$base\logs\v2\decisions-sweep-$_.jsonl" }) -join " ") }
+    $wS4 = & $sw @("S1","S2","S3","S5"); $wDrift = & $sw @("S3","S4","S5"); $wS10 = & $sw @("S1","S2","S3","S4","S5")
+    foreach ($r in 1,2,3) {
+        Add "warm-S4-r$r"    "S4"  "engine" $wS4
+        Add "warm-drift-r$r" "S1"  "drift"  $wDrift 160
+        Add "warm-S10-r$r"   "S10" "engine" $wS10
+    }
+}
+
+# v9 job lists (SPE, Dec 2026): network faults injected by Toxiproxy (N1, N2 in $NET).
+#  v9cal: calibration, ~1 h. Default p01 and the most tolerant policy p24, 10 windows each, to check
+#         that each scenario's attempt failure rate and latency are in the intended range before the
+#         full runs. Output logs\v9cal; summarize with analysis\v9_calibrate.py.
+#  v9:    full-menu sweep (tests the safe-menu rule on a new fault class), best fixed policy,
+#         default p01, AdaptR4j x3, ETC x1 per scenario (~20 h). Ordered so that both scenarios
+#         get the sweep and run 1 of everything before any replication.
+if ($variant -eq "v9cal") {
+    $J.Clear()
+    foreach ($s in "N1","N2") { foreach ($p in "p01","p24") { Add "cal-$s-$p" $s "baseline" "static:$p" 10 } }
+}
+if ($variant -eq "v9") {
+    $J.Clear()
+    foreach ($s in "N1","N2") { Add "sweep-$s" $s "baseline" "sweep" 65 }
+    foreach ($s in "N1","N2") {
+        Add "adaptr4j-$s-r1"  $s "engine"
+        Add "static-p01-$s"   $s "baseline" "static-p01"
+        Add "b3-$s"           $s "b3"
+        Add "etc-$s-r1"       $s "baseline" "etc"
+    }
+    foreach ($r in 2,3) { foreach ($s in "N1","N2") { Add "adaptr4j-$s-r$r" $s "engine" } }
 }
 
 # ---------------------------------------------------------------- helpers
@@ -180,8 +246,27 @@ function RunJob($j) {
     Q "=== $tag : $($j.kind) $($j.arg) | $($j.sc) | $($j.win) windows ==="
 
     # Service B (and C for fan-out)
-    if (-not (StartJava $jarB 8081 @("--fault.latency-ms=$lat","--fault.error-rate=$err") $tag)) { Q "FAILED $tag (B)"; return }
+    # (PowerShell names are case-insensitive: a local "$net" would overwrite the $NET table)
+    $isNetFault = $NET.ContainsKey($j.sc)
+    $bArgs = @("--fault.latency-ms=$lat","--fault.error-rate=$err")
+    if ($isNetFault) { $bArgs += "--server.tomcat.max-keep-alive-requests=1" }   # one connection per attempt
+    if (-not (StartJava $jarB 8081 $bArgs $tag)) { Q "FAILED $tag (B)"; return }
     $aDown = "http://localhost:8081"
+    $aExtra = @()
+    if ($isNetFault) {
+        if (-not $NET[$j.sc]) { Q "FAILED $tag (no toxics defined for $($j.sc))"; return }
+        # the proxy port must be free again (the previous run may have left stalled connections)
+        for ($i = 0; $i -lt 30 -and (netstat -ano 2>$null | Select-String ":8082\s"); $i++) { Start-Sleep 2 }
+        Start-Process $toxi -NoNewWindow -ArgumentList "-host","127.0.0.1","-port","8474" -RedirectStandardOutput "$out\toxi-$tag.out" -RedirectStandardError "$out\toxi-$tag.err"
+        if (-not (WaitPort 8474)) { Q "FAILED $tag (toxiproxy)"; return }
+        $tx = @(); foreach ($t in $NET[$j.sc]) { $tx += @("--toxic", $t) }
+        & $python "$base\scripts\configure-toxiproxy.py" --listen 127.0.0.1:8082 --upstream 127.0.0.1:8081 @tx 2>&1 | % { Q "  $_" }
+        if ($LASTEXITCODE -ne 0) { Q "FAILED $tag (toxiproxy configuration)"; return }
+        if (-not (WaitPort 8082)) { Q "FAILED $tag (proxy port)"; return }
+        $aDown = "http://localhost:8082"
+        $aExtra = @("--downstream.timeout-ms=$($NET_TIMEOUT_MS[$j.sc])")
+        Q "  Service A per-attempt timeout: $($NET_TIMEOUT_MS[$j.sc]) ms"
+    }
     if ($fanout) {
         $cLat, $cErr = $F[$(if ($j.sc -eq "S7") { "S2" } else { "S1" })]
         if (-not (StartJava $jarC 8083 @("--fault.latency-ms=$cLat","--fault.error-rate=$cErr") $tag)) { Q "FAILED $tag (C)"; return }
@@ -193,7 +278,7 @@ function RunJob($j) {
         WaitPort 8082 | Out-Null
         $aDown = "http://localhost:8082"
     }
-    if (-not (StartJava $jarA 8080 @("--downstream.base-url=$aDown","--downstream-c.base-url=http://localhost:8083") $tag)) { Q "FAILED $tag (A)"; return }
+    if (-not (StartJava $jarA 8080 (@("--downstream.base-url=$aDown","--downstream-c.base-url=http://localhost:8083") + $aExtra) $tag)) { Q "FAILED $tag (A)"; return }
 
     # warm-up: 200 sequential requests so JIT/connection set-up is not measured
     $uri = if ($fanout) { "/api/checkout-fanout" } else { "/api/checkout" }
@@ -221,7 +306,7 @@ function RunJob($j) {
             Invoke-RestMethod -Method Post "http://localhost:8081/api/fault?latencyMs=200&errorRate=0.10" -TimeoutSec 5 | Out-Null } | Out-Null
     }
 
-    $safe = $variant -in @("v3","v4","v5","v6")
+    $safe = $variant -in @("v3","v4","v5","v6","v7","v8","v9cal","v9")
     $menu = if ($safe) { "$base\policy-menu-safe.yml" } else { "$base\policy-menu.yml" }
     # The sweep (and the best-fixed-policy oracle picked from it) always covers the FULL menu:
     # in v4 it is how we test whether the safe-menu rule still holds on unseen scenarios.
@@ -230,6 +315,8 @@ function RunJob($j) {
     $kind = $j.kind; $arg = $j.arg
     if ($kind -eq "b3" -or ($kind -eq "drift" -and $arg -eq "b3")) {
         $sw = "$out\decisions-sweep-$($j.sc).jsonl"
+        # v7 replications reuse the sweep of run 1 (logs\v2 for S1-S5, logs\v4 for S9-S11)
+        foreach ($d in "v2","v4") { if (-not (Test-Path $sw)) { $sw = "$base\logs\$d\decisions-sweep-$($j.sc).jsonl" } }
         if (-not (Test-Path $sw)) { Q "FAILED $tag (no sweep log $sw)"; return }
         $best = (& $python "$base\analysis\pick_b3.py" $sw).Trim()
         Q "$tag : B3 oracle for $($j.sc) = $best"

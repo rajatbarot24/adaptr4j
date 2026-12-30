@@ -88,6 +88,15 @@ class LinUCBBandit:
 
         return int(np.argmax(ucb_scores)), ucb_scores
 
+    def seed(self, action: int, context: np.ndarray, reward: float) -> None:
+        """Warm start: add an offline observation to the ridge-regression model of `action`.
+
+        Only A and b change. The safe-exploration state (recent rewards, last pull) and the
+        update count are left alone, so exclusion and alpha decay are driven by live windows only.
+        """
+        self.A[action] += np.outer(context, context)
+        self.b[action] += reward * context
+
     def update(self, action: int, context: np.ndarray, reward: float) -> None:
         """Update the ridge regression model for the chosen action."""
         self.A[action] += np.outer(context, context)
